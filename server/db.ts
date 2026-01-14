@@ -1,11 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, clients, referrals, pointsHistory, InsertClient, InsertReferral, InsertPointsHistory } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -89,4 +88,133 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ===== CLIENTS =====
+
+export async function createClient(data: InsertClient) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(clients).values(data);
+  return result;
+}
+
+export async function getAllClients() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(clients).orderBy(desc(clients.totalPoints));
+}
+
+export async function getClientById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateClientPoints(clientId: number, pointsToAdd: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(clients)
+    .set({ 
+      totalPoints: sql`${clients.totalPoints} + ${pointsToAdd}`,
+      updatedAt: new Date()
+    })
+    .where(eq(clients.id, clientId));
+}
+
+// ===== REFERRALS =====
+
+export async function createReferral(data: InsertReferral) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(referrals).values(data);
+  const insertId = (result as any)[0]?.insertId || (result as any).insertId;
+  return { insertId: Number(insertId) };
+}
+
+export async function getReferralsByReferrer(referrerId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(referrals)
+    .where(eq(referrals.referrerId, referrerId))
+    .orderBy(desc(referrals.createdAt));
+}
+
+export async function getReferralById(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.select().from(referrals).where(eq(referrals.id, id)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function convertReferralToClub(referralId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(referrals)
+    .set({ 
+      status: 'converted',
+      conversionPointsAwarded: 10,
+      convertedAt: new Date()
+    })
+    .where(eq(referrals.id, referralId));
+}
+
+export async function getAllReferrals() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(referrals).orderBy(desc(referrals.createdAt));
+}
+
+// ===== POINTS HISTORY =====
+
+export async function createPointsHistory(data: InsertPointsHistory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(pointsHistory).values(data);
+  return result;
+}
+
+export async function getPointsHistoryByClient(clientId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(pointsHistory)
+    .where(eq(pointsHistory.clientId, clientId))
+    .orderBy(desc(pointsHistory.createdAt));
+}
+
+// ===== DASHBOARD STATS =====
+
+export async function getDashboardStats() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const allReferrals = await db.select().from(referrals);
+  const totalReferrals = allReferrals.length;
+  const convertedReferrals = allReferrals.filter(r => r.status === 'converted').length;
+  const conversionRate = totalReferrals > 0 ? (convertedReferrals / totalReferrals) * 100 : 0;
+  
+  return {
+    totalReferrals,
+    convertedReferrals,
+    conversionRate: Math.round(conversionRate * 10) / 10
+  };
+}
+
+export async function getTopReferrers(limit: number = 3) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(clients)
+    .orderBy(desc(clients.totalPoints))
+    .limit(limit);
+}

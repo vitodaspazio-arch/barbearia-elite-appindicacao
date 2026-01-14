@@ -1,17 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -25,4 +18,53 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Clientes do programa de indicações
+ */
+export const clients = mysqlTable("clients", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  phone: varchar("phone", { length: 20 }),
+  totalPoints: int("totalPoints").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Client = typeof clients.$inferSelect;
+export type InsertClient = typeof clients.$inferInsert;
+
+/**
+ * Indicações realizadas
+ */
+export const referrals = mysqlTable("referrals", {
+  id: int("id").autoincrement().primaryKey(),
+  referrerId: int("referrerId").notNull(), // Cliente que indicou
+  referredName: varchar("referredName", { length: 255 }).notNull(), // Nome do amigo indicado
+  referredEmail: varchar("referredEmail", { length: 320 }).notNull(),
+  referredPhone: varchar("referredPhone", { length: 20 }),
+  status: mysqlEnum("status", ["pending", "converted"]).default("pending").notNull(), // pending = apenas indicação, converted = virou assinatura
+  pointsAwarded: int("pointsAwarded").default(10).notNull(), // Pontos da indicação (10)
+  conversionPointsAwarded: int("conversionPointsAwarded").default(0).notNull(), // Pontos da conversão (10 quando convertido)
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  convertedAt: timestamp("convertedAt"), // Data da conversão ao Clube
+});
+
+export type Referral = typeof referrals.$inferSelect;
+export type InsertReferral = typeof referrals.$inferInsert;
+
+/**
+ * Histórico de pontuação detalhado
+ */
+export const pointsHistory = mysqlTable("pointsHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  clientId: int("clientId").notNull(),
+  referralId: int("referralId"), // Referência à indicação relacionada
+  points: int("points").notNull(),
+  type: mysqlEnum("type", ["referral", "conversion"]).notNull(), // referral = ganhou por indicar, conversion = ganhou porque indicado assinou
+  description: text("description").notNull(), // Ex: "Ganhou 10 pts por indicar João"
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type PointsHistory = typeof pointsHistory.$inferSelect;
+export type InsertPointsHistory = typeof pointsHistory.$inferInsert;

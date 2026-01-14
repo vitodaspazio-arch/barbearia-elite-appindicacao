@@ -1,0 +1,42 @@
+# Dashboard de Gestão de Campanha de Indicação - TODO
+
+## Estrutura de Banco de Dados
+- [x] Criar tabela de clientes com campos completos
+- [x] Criar tabela de indicações vinculando indicador e indicado
+- [x] Criar tabela de histórico de pontuação
+- [x] Criar tabela de adesões ao Clube
+
+## Sistema de Pontuação
+- [x] Implementar lógica de +10 pontos ao criar indicação
+- [x] Implementar lógica de +10 pontos extras ao registrar adesão ao Clube
+- [x] Criar função de cálculo automático de pontos totais
+
+## Funcionalidades de Cadastro
+- [x] Formulário de cadastro de novo cliente com validação
+- [x] Formulário de registro de nova indicação
+- [x] Sistema de registro de adesão ao Clube
+
+## Dashboard e Visualizações
+- [x] Card de métricas gerais (total de indicações, conversões, taxa de conversão)
+- [x] Ranking Top 3 indicadores com cards destacados
+- [x] Painel de consulta de pontos individuais
+- [x] Extrato detalhado por cliente com histórico completo
+
+## Interface e Design
+- [x] Implementar tema cinematográfico com gradiente azul-petróleo e laranja queimado
+- [x] Criar layout em duas colunas (verde para cadastros, azul/laranja para ações)
+- [x] Estilizar botões grandes e coloridos para facilitar interação
+- [x] Aplicar sombras suaves e efeitos de profundidade
+- [x] Implementar sistema de notificações visuais com feedback de sucesso
+
+## tRPC Procedures
+- [x] Procedures para CRUD de clientes
+- [x] Procedures para CRUD de indicações
+- [x] Procedures para registro de adesão ao Clube
+- [x] Procedures para consulta de pontos e ranking
+- [x] Procedures para extrato detalhado
+
+## Testes
+- [x] Testes unitários para sistema de pontuação
+- [x] Testes de integração para fluxo completo de indicação
+- [x] Testes de validação de formulários

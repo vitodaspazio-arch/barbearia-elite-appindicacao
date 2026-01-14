@@ -1,31 +1,481 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import { getLoginUrl } from "@/const";
-import { Streamdown } from 'streamdown';
+import { trpc } from "@/lib/trpc";
+import { Award, LogOut, TrendingUp, UserPlus, Users } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
 export default function Home() {
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
+  const { user, loading, isAuthenticated, logout } = useAuth();
+  const [newClientOpen, setNewClientOpen] = useState(false);
+  const [newReferralOpen, setNewReferralOpen] = useState(false);
+  const [clubConversionOpen, setClubConversionOpen] = useState(false);
+  const [pointsConsultOpen, setPointsConsultOpen] = useState(false);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  // Queries
+  const { data: clients = [], refetch: refetchClients } = trpc.clients.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const { data: referrals = [], refetch: refetchReferrals } = trpc.referrals.list.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const { data: stats } = trpc.dashboard.getStats.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  const { data: topReferrers = [] } = trpc.dashboard.getTopReferrers.useQuery({ limit: 3 }, {
+    enabled: isAuthenticated,
+  });
+  const { data: pointsHistory = [] } = trpc.points.getHistory.useQuery(
+    { clientId: selectedClientId! },
+    { enabled: !!selectedClientId }
+  );
+
+  // Mutations
+  const createClientMutation = trpc.clients.create.useMutation({
+    onSuccess: () => {
+      toast.success("Cliente cadastrado com sucesso!");
+      refetchClients();
+      setNewClientOpen(false);
+    },
+    onError: (error) => {
+      toast.error(`Erro ao cadastrar cliente: ${error.message}`);
+    },
+  });
+
+  const createReferralMutation = trpc.referrals.create.useMutation({
+    onSuccess: () => {
+      toast.success("Indicação registrada! +10 pontos adicionados ao indicador.", {
+        className: "bg-success text-success-foreground",
+      });
+      refetchClients();
+      refetchReferrals();
+      setNewReferralOpen(false);
+    },
+    onError: (error) => {
+      toast.error(`Erro ao registrar indicação: ${error.message}`);
+    },
+  });
+
+  const convertToClubMutation = trpc.referrals.convertToClub.useMutation({
+    onSuccess: () => {
+      toast.success("Adesão ao Clube registrada! +10 pontos extras adicionados.", {
+        className: "bg-success text-success-foreground",
+      });
+      refetchClients();
+      refetchReferrals();
+      setClubConversionOpen(false);
+    },
+    onError: (error) => {
+      toast.error(`Erro ao registrar adesão: ${error.message}`);
+    },
+  });
+
+  const handleCreateClient = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    createClientMutation.mutate({
+      name: formData.get("name") as string,
+      email: formData.get("email") as string,
+      phone: formData.get("phone") as string,
+    });
+  };
+
+  const handleCreateReferral = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const referrerId = parseInt(formData.get("referrerId") as string);
+    createReferralMutation.mutate({
+      referrerId,
+      referredName: formData.get("referredName") as string,
+      referredEmail: formData.get("referredEmail") as string,
+      referredPhone: formData.get("referredPhone") as string,
+    });
+  };
+
+  const handleConvertToClub = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const referralId = parseInt(formData.get("referralId") as string);
+    convertToClubMutation.mutate({ referralId });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="glass-effect neo-shadow max-w-md w-full">
+          <CardHeader className="text-center">
+            <CardTitle className="text-3xl mb-2">Dashboard de Indicações</CardTitle>
+            <CardDescription className="text-base">
+              Sistema de gestão de campanha de indicação com pontuação automatizada
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <Button size="lg" asChild className="action-glow">
+              <a href={getLoginUrl()}>Entrar no Sistema</a>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const pendingReferrals = referrals.filter(r => r.status === 'pending');
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-screen p-4 md:p-6 lg:p-8">
+      {/* Header */}
+      <div className="container mb-8">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-2 text-center md:text-left">
+              Central de Comando
+            </h1>
+            <p className="text-muted-foreground text-center md:text-left">
+              Gestão de Campanha de Indicação
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => logout()} className="gap-2">
+            <LogOut className="h-4 w-4" />
+            Sair
+          </Button>
+        </div>
+      </div>
+
+      {/* Dashboard Stats */}
+      <div className="container mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="glass-effect neo-shadow geometric-accent">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total de Indicações
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold">{stats?.totalReferrals || 0}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-effect neo-shadow geometric-accent">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Conversões para o Clube
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-success">{stats?.convertedReferrals || 0}</div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-effect neo-shadow geometric-accent">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Taxa de Conversão
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-accent">{stats?.conversionRate || 0}%</div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Main Control Panel */}
+      <div className="container mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Coluna Esquerda - Cadastros (Verde) */}
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+              <div className="w-1 h-8 bg-success rounded"></div>
+              Cadastros
+            </h2>
+
+            <Dialog open={newClientOpen} onOpenChange={setNewClientOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  className="w-full h-24 text-xl bg-success hover:bg-success/90 text-success-foreground neo-shadow"
+                >
+                  <UserPlus className="mr-3 h-8 w-8" />
+                  Novo Cliente
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-effect">
+                <DialogHeader>
+                  <DialogTitle>Cadastrar Novo Cliente</DialogTitle>
+                  <DialogDescription>
+                    Preencha os dados do cliente para cadastrá-lo no sistema
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleCreateClient} className="space-y-4">
+                  <div>
+                    <Label htmlFor="name">Nome Completo *</Label>
+                    <Input id="name" name="name" required />
+                  </div>
+                  <div>
+                    <Label htmlFor="email">Email *</Label>
+                    <Input id="email" name="email" type="email" required />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Telefone</Label>
+                    <Input id="phone" name="phone" type="tel" />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={createClientMutation.isPending}>
+                    {createClientMutation.isPending ? "Cadastrando..." : "Cadastrar Cliente"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={newReferralOpen} onOpenChange={setNewReferralOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  className="w-full h-24 text-xl bg-success hover:bg-success/90 text-success-foreground neo-shadow"
+                >
+                  <Users className="mr-3 h-8 w-8" />
+                  Nova Indicação
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-effect">
+                <DialogHeader>
+                  <DialogTitle>Registrar Nova Indicação</DialogTitle>
+                  <DialogDescription>
+                    Vincule um cliente indicador ao amigo indicado (+10 pontos)
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleCreateReferral} className="space-y-4">
+                  <div>
+                    <Label htmlFor="referrerId">Cliente Indicador *</Label>
+                    <Select name="referrerId" required>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id.toString()}>
+                            {client.name} ({client.totalPoints} pts)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Separator />
+                  <div>
+                    <Label htmlFor="referredName">Nome do Amigo Indicado *</Label>
+                    <Input id="referredName" name="referredName" required />
+                  </div>
+                  <div>
+                    <Label htmlFor="referredEmail">Email do Indicado *</Label>
+                    <Input id="referredEmail" name="referredEmail" type="email" required />
+                  </div>
+                  <div>
+                    <Label htmlFor="referredPhone">Telefone do Indicado</Label>
+                    <Input id="referredPhone" name="referredPhone" type="tel" />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={createReferralMutation.isPending}>
+                    {createReferralMutation.isPending ? "Registrando..." : "Registrar Indicação (+10 pts)"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {/* Coluna Direita - Ações (Azul/Laranja) */}
+          <div className="space-y-4">
+            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+              <div className="w-1 h-8 bg-primary rounded"></div>
+              Ações
+            </h2>
+
+            <Dialog open={clubConversionOpen} onOpenChange={setClubConversionOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  className="w-full h-24 text-xl bg-primary hover:bg-primary/90 text-primary-foreground neo-shadow action-glow"
+                >
+                  <Award className="mr-3 h-8 w-8" />
+                  Registrar Adesão ao Clube
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-effect">
+                <DialogHeader>
+                  <DialogTitle>Registrar Adesão ao Clube</DialogTitle>
+                  <DialogDescription>
+                    Selecione a indicação que fechou compra (+10 pontos extras)
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleConvertToClub} className="space-y-4">
+                  <div>
+                    <Label htmlFor="referralId">Indicação Pendente *</Label>
+                    <Select name="referralId" required>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione a indicação" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {pendingReferrals.map((referral) => {
+                          const referrer = clients.find(c => c.id === referral.referrerId);
+                          return (
+                            <SelectItem key={referral.id} value={referral.id.toString()}>
+                              {referral.referredName} (indicado por {referrer?.name})
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button type="submit" className="w-full" disabled={convertToClubMutation.isPending}>
+                    {convertToClubMutation.isPending ? "Registrando..." : "Confirmar Adesão (+10 pts extras)"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={pointsConsultOpen} onOpenChange={setPointsConsultOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full h-24 text-xl border-accent text-accent hover:bg-accent/10 neo-shadow"
+                >
+                  <TrendingUp className="mr-3 h-8 w-8" />
+                  Consultar Pontos
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-effect max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>Consultar Pontos e Extrato</DialogTitle>
+                  <DialogDescription>
+                    Selecione um cliente para ver o saldo e histórico detalhado
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="clientSelect">Cliente</Label>
+                    <Select onValueChange={(value) => setSelectedClientId(parseInt(value))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id.toString()}>
+                            {client.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {selectedClientId && (
+                    <>
+                      <Card className="bg-success/20 border-success">
+                        <CardHeader>
+                          <CardTitle className="text-success">Saldo Total de Pontos</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="text-4xl font-bold text-success">
+                            {clients.find(c => c.id === selectedClientId)?.totalPoints || 0} pts
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <div>
+                        <h3 className="font-semibold mb-2">Histórico de Pontuação</h3>
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                          {pointsHistory.length === 0 ? (
+                            <p className="text-muted-foreground text-sm">Nenhum histórico encontrado</p>
+                          ) : (
+                            pointsHistory.map((history) => (
+                              <Card key={history.id} className="bg-card/50">
+                                <CardContent className="p-3">
+                                  <div className="flex justify-between items-start">
+                                    <div>
+                                      <p className="text-sm">{history.description}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {new Date(history.createdAt).toLocaleString('pt-BR')}
+                                      </p>
+                                    </div>
+                                    <div className="text-success font-bold">+{history.points} pts</div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+      </div>
+
+      {/* Ranking Top 3 */}
+      <div className="container">
+        <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+          <Award className="h-6 w-6 text-primary" />
+          Ranking de Indicadores - Top 3
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {topReferrers.map((client, index) => (
+            <Card
+              key={client.id}
+              className={`glass-effect neo-shadow ${
+                index === 0 ? 'border-primary border-2' : ''
+              }`}
+            >
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg">
+                    {index === 0 && '🥇 '}
+                    {index === 1 && '🥈 '}
+                    {index === 2 && '🥉 '}
+                    {client.name}
+                  </CardTitle>
+                  <div className="text-2xl font-bold text-primary">
+                    #{index + 1}
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-success mb-1">
+                  {client.totalPoints} pts
+                </div>
+                <p className="text-sm text-muted-foreground">{client.email}</p>
+              </CardContent>
+            </Card>
+          ))}
+          {topReferrers.length === 0 && (
+            <Card className="glass-effect neo-shadow col-span-3">
+              <CardContent className="p-8 text-center">
+                <p className="text-muted-foreground">
+                  Nenhum indicador cadastrado ainda. Comece registrando clientes e indicações!
+                </p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
