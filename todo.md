@@ -45,3 +45,6 @@
 - [x] Limpar todos os dados de teste do banco de dados
 - [x] Adicionar logo da Spazio no dashboard
 - [x] Copiar logo para pasta public do projeto
+
+## Ajustes Visuais
+- [x] Aumentar tamanho da logo da Spazio no dashboard

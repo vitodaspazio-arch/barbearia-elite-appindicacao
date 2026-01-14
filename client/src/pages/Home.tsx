@@ -124,7 +124,7 @@ export default function Home() {
         <Card className="glass-effect neo-shadow max-w-md w-full">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-24 w-auto" />
+              <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-32 md:h-40 w-auto" />
             </div>
             <CardTitle className="text-3xl mb-2">Dashboard de Indicações</CardTitle>
             <CardDescription className="text-base">
@@ -149,7 +149,7 @@ export default function Home() {
       <div className="container mb-8">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-6">
-            <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-16 md:h-20 w-auto" />
+            <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-24 md:h-32 lg:h-36 w-auto" />
             <div>
               <h1 className="text-4xl md:text-5xl font-bold mb-2 text-center md:text-left">
                 Central de Comando
