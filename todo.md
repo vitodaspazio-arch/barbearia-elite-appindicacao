@@ -40,3 +40,8 @@
 - [x] Testes unitários para sistema de pontuação
 - [x] Testes de integração para fluxo completo de indicação
 - [x] Testes de validação de formulários
+
+## Personalização e Limpeza
+- [x] Limpar todos os dados de teste do banco de dados
+- [x] Adicionar logo da Spazio no dashboard
+- [x] Copiar logo para pasta public do projeto
