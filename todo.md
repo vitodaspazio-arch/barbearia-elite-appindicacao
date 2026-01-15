@@ -48,3 +48,6 @@
 
 ## Ajustes Visuais
 - [x] Aumentar tamanho da logo da Spazio no dashboard
+
+## Ajustes de Layout
+- [x] Alinhar logo ao topo com o texto "Central de Comando"

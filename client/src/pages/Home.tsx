@@ -147,8 +147,8 @@ export default function Home() {
     <div className="min-h-screen p-4 md:p-6 lg:p-8">
       {/* Header */}
       <div className="container mb-8">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-6">
+        <div className="flex justify-between items-start">
+          <div className="flex items-start gap-6">
             <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-24 md:h-32 lg:h-36 w-auto" />
             <div>
               <h1 className="text-4xl md:text-5xl font-bold mb-2 text-center md:text-left">
