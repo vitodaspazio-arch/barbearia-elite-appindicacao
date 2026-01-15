@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ClientCombobox } from "@/components/ClientCombobox";
@@ -97,6 +97,7 @@ export default function Home() {
     onSuccess: () => {
       toast.success("Pontos removidos com sucesso!");
       refetchClients();
+      refetchReferrals(); // Atualizar lista de indicações após exclusão
       if (selectedClientId) {
         refetchPointsHistory();
       }
@@ -465,6 +466,31 @@ export default function Home() {
                           </div>
                         </CardContent>
                       </Card>
+
+                      {/* Botão WhatsApp */}
+                      <Button
+                        onClick={() => {
+                          const client = clients.find(c => c.id === selectedClientId);
+                          if (client) {
+                            // Encontrar posição no ranking
+                            const sortedClients = [...clients].sort((a, b) => b.totalPoints - a.totalPoints);
+                            const position = sortedClients.findIndex(c => c.id === client.id) + 1;
+                            
+                            // Gerar mensagem automática
+                            const message = `Olá ${client.name}! \ud83c\udf89\n\nVocê possui atualmente *${client.totalPoints} pontos* no nosso programa de indicações!\n\nSua posição no ranking: *${position}º lugar*\n\nContinue indicando amigos e acumulando mais pontos! \ud83d\ude80\n\n_Barbearia Spazio di Vito_`;
+                            
+                            // Abrir WhatsApp Web
+                            const phone = client.phone?.replace(/\D/g, ''); // Remover caracteres não numéricos
+                            const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+                            window.open(whatsappUrl, '_blank');
+                          }
+                        }}
+                        className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white"
+                        size="lg"
+                      >
+                        <MessageCircle className="mr-2 h-5 w-5" />
+                        Enviar Pontos via WhatsApp
+                      </Button>
 
                       <div>
                         <h3 className="font-semibold mb-2">Histórico de Pontuação</h3>

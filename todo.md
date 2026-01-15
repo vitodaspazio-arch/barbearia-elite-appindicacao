@@ -87,3 +87,10 @@
 
 ## Correção de Bug de Login
 - [x] Corrigir problema de redirecionamento após login bem-sucedido (voltando para tela de login)
+
+## Melhorias de Atualização e Comunicação
+- [x] Atualizar lista de Total de Indicações após exclusão de ponto
+- [x] Atualizar lista de Conversões após exclusão de indicação convertida
+- [x] Adicionar botão WhatsApp no painel de consulta de pontos
+- [x] Gerar mensagem automática com pontos atuais e posição no ranking
+- [x] Integrar com WhatsApp Web para envio direto
