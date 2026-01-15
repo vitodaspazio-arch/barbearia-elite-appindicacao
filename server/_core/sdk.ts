@@ -6,6 +6,7 @@ import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
+import { getUserByEmail } from "../auth";
 import { ENV } from "./env";
 import type {
   ExchangeTokenRequest,
@@ -260,7 +261,35 @@ class SDKServer {
     // Regular authentication flow
     const cookies = this.parseCookies(req.headers.cookie);
     const sessionCookie = cookies.get(COOKIE_NAME);
+    
+    // Tentar verificar como token OAuth primeiro
     const session = await this.verifySession(sessionCookie);
+
+    // Se não for token OAuth, tentar como token JWT customizado
+    if (!session && sessionCookie) {
+      try {
+        const secretKey = this.getSessionSecret();
+        const { payload } = await jwtVerify(sessionCookie, secretKey, {
+          algorithms: ["HS256"],
+        });
+        const { userId, email } = payload as Record<string, unknown>;
+        
+        if (typeof userId === 'number' && typeof email === 'string') {
+          // Token JWT customizado válido
+          const user = await getUserByEmail(email);
+          if (user) {
+            await db.upsertUser({
+              email: user.email,
+              openId: user.openId,
+              lastSignedIn: new Date(),
+            });
+            return user;
+          }
+        }
+      } catch (error) {
+        // Token JWT customizado inválido, continuar com fluxo normal
+      }
+    }
 
     if (!session) {
       throw ForbiddenError("Invalid session cookie");

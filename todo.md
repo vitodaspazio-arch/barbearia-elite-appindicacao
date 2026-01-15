@@ -68,3 +68,6 @@
 ## Correções
 - [x] Adicionar senha para usuário OAuth existente
 - [x] Permitir acesso de usuários que já estão autenticados via OAuth
+
+## Correção de Redirecionamento
+- [x] Corrigir redirecionamento após login bem-sucedido para o dashboard
