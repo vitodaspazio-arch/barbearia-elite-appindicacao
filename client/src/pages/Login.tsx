@@ -59,7 +59,7 @@ export default function Login() {
       <Card className="glass-effect neo-shadow max-w-md w-full">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-6">
-            <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-32 md:h-40 w-auto" />
+            <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-32 md:h-40 w-auto action-glow" />
           </div>
           <CardTitle className="text-3xl mb-2">
             {isRegister ? "Criar Conta" : "Entrar"}
@@ -116,7 +116,7 @@ export default function Login() {
 
             <Button
               type="submit"
-              className="w-full action-glow"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
               size="lg"
               disabled={loginMutation.isPending || registerMutation.isPending}
             >

@@ -107,3 +107,7 @@
 ## Correção de Botões de Ações
 - [x] Corrigir aparência dos botões "Registrar Adesão ao Clube" e "Consultar Pontos"
 - [x] Garantir cores corretas (azul/laranja) e visibilidade de ícones e textos
+
+## Correções da Tela de Login
+- [x] Corrigir botão "Entrar" que está aparecendo branco
+- [x] Aplicar efeito de brilho branco na logo da tela de login (igual ao dashboard)
