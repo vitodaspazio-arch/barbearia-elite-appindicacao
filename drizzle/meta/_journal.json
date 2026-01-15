@@ -15,6 +15,13 @@
       "when": 1768424964321,
       "tag": "0001_plain_medusa",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1768440662552,
+      "tag": "0002_misty_zaran",
+      "breakpoints": true
     }
   ]
 }

@@ -6,19 +6,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
+import { useLocation } from "wouter";
 import { Award, LogOut, TrendingUp, UserPlus, Users } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
+  const [, setLocation] = useLocation();
   const [newClientOpen, setNewClientOpen] = useState(false);
   const [newReferralOpen, setNewReferralOpen] = useState(false);
   const [clubConversionOpen, setClubConversionOpen] = useState(false);
   const [pointsConsultOpen, setPointsConsultOpen] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+
+  // Redirecionar para login se não autenticado
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      setLocation("/login");
+    }
+  }, [loading, isAuthenticated, setLocation]);
 
   // Queries
   const { data: clients = [], refetch: refetchClients } = trpc.clients.list.useQuery(undefined, {
@@ -118,28 +126,7 @@ export default function Home() {
     );
   }
 
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="glass-effect neo-shadow max-w-md w-full">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-32 md:h-40 w-auto" />
-            </div>
-            <CardTitle className="text-3xl mb-2">Dashboard de Indicações</CardTitle>
-            <CardDescription className="text-base">
-              Sistema de gestão de campanha de indicação com pontuação automatizada
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex justify-center">
-            <Button size="lg" asChild className="action-glow">
-              <a href={getLoginUrl()}>Entrar no Sistema</a>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Redirecionamento agora é feito no useEffect
 
   const pendingReferrals = referrals.filter(r => r.status === 'pending');
 

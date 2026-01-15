@@ -51,3 +51,16 @@
 
 ## Ajustes de Layout
 - [x] Alinhar logo ao topo com o texto "Central de Comando"
+
+## Sistema de Login Próprio
+- [x] Adicionar campo de senha na tabela de usuários
+- [x] Criar tela de login personalizada com logo da Spazio
+- [x] Implementar autenticação com email e senha
+- [x] Criar sistema de hash de senha seguro
+- [x] Remover todas as referências à Manus da interface
+- [x] Criar procedure de login
+- [x] Criar procedure de registro de usuário
+- [x] Atualizar contexto de autenticação para usar login próprio
+
+## Configuração de Acesso
+- [x] Configurar redirecionamento automático para /login quando não autenticado

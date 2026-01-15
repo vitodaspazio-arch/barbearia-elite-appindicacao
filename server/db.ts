@@ -18,8 +18,8 @@ export async function getDb() {
 }
 
 export async function upsertUser(user: InsertUser): Promise<void> {
-  if (!user.openId) {
-    throw new Error("User openId is required for upsert");
+  if (!user.email) {
+    throw new Error("User email is required for upsert");
   }
 
   const db = await getDb();
@@ -30,22 +30,27 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
   try {
     const values: InsertUser = {
-      openId: user.openId,
+      email: user.email,
+      openId: user.openId || null,
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
-    type TextField = (typeof textFields)[number];
+    // Handle name and loginMethod as nullable
+    if (user.name !== undefined) {
+      const normalized = user.name ?? null;
+      values.name = normalized;
+      updateSet.name = normalized;
+    }
+    if (user.loginMethod !== undefined) {
+      const normalized = user.loginMethod ?? null;
+      values.loginMethod = normalized;
+      updateSet.loginMethod = normalized;
+    }
+    // Email is required
+    values.email = user.email;
+    updateSet.email = user.email;
 
-    const assignNullable = (field: TextField) => {
-      const value = user[field];
-      if (value === undefined) return;
-      const normalized = value ?? null;
-      values[field] = normalized;
-      updateSet[field] = normalized;
-    };
 
-    textFields.forEach(assignNullable);
 
     if (user.lastSignedIn !== undefined) {
       values.lastSignedIn = user.lastSignedIn;

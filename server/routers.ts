@@ -3,12 +3,71 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
+import * as authService from "./auth";
+import jwt from "jsonwebtoken";
+import { ENV } from "./_core/env";
 import * as db from "./db";
 
 export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    
+    login: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const user = await authService.authenticateUser(input.email, input.password);
+          
+          // Criar token JWT
+          const token = jwt.sign(
+            { userId: user.id, email: user.email },
+            ENV.cookieSecret,
+            { expiresIn: '7d' }
+          );
+          
+          // Definir cookie de sessão
+          const cookieOptions = getSessionCookieOptions(ctx.req);
+          ctx.res.cookie(COOKIE_NAME, token, {
+            ...cookieOptions,
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias
+          });
+          
+          return {
+            success: true,
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              role: user.role,
+            },
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao fazer login");
+        }
+      }),
+    
+    register: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+        name: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const user = await authService.createUser(input.email, input.password, input.name);
+          return {
+            success: true,
+            message: "Usuário criado com sucesso",
+          };
+        } catch (error) {
+          throw new Error(error instanceof Error ? error.message : "Erro ao criar usuário");
+        }
+      }),
+    
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
