@@ -84,3 +84,6 @@
 - [x] Mostrar novos membros do clube e quem os indicou
 - [x] Adicionar filtro por período (hoje, últimos 7 dias, últimos 30 dias, personalizado)
 - [x] Aplicar filtro de data em todas as visualizações (indicações, conversões, ranking)
+
+## Correção de Bug de Login
+- [x] Corrigir problema de redirecionamento após login bem-sucedido (voltando para tela de login)

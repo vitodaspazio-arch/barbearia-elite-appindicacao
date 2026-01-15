@@ -274,19 +274,24 @@ class SDKServer {
         });
         const { userId, email } = payload as Record<string, unknown>;
         
-        if (typeof userId === 'number' && typeof email === 'string') {
+        // Verificar se é token JWT customizado (tem userId e email)
+        if ((typeof userId === 'number' || typeof userId === 'string') && typeof email === 'string') {
           // Token JWT customizado válido
           const user = await getUserByEmail(email);
           if (user) {
+            // Atualizar lastSignedIn
             await db.upsertUser({
               email: user.email,
               openId: user.openId,
               lastSignedIn: new Date(),
             });
             return user;
+          } else {
+            throw ForbiddenError("User not found");
           }
         }
       } catch (error) {
+        console.warn("[Auth] JWT custom token verification failed:", error);
         // Token JWT customizado inválido, continuar com fluxo normal
       }
     }
