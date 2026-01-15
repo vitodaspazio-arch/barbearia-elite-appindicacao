@@ -100,3 +100,6 @@
 - [x] Aplicar efeito de brilho pulsante (luminoso neon)
 - [x] Deixar o branco mais acessado com efeito de luz
 - [x] Adicionar texto "SISTEMA DE INDICAÇÕES" abaixo da logo
+
+## Ajuste de Cor da Logo
+- [x] Aplicar filtros CSS para transformar logo em branco puro intenso
