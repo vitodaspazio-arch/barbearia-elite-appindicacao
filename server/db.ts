@@ -223,3 +223,30 @@ export async function getTopReferrers(limit: number = 3) {
     .orderBy(desc(clients.totalPoints))
     .limit(limit);
 }
+
+export async function removePointsEntry(pointsHistoryId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Buscar a entrada de pontos antes de deletar
+  const entry = await db.select().from(pointsHistory)
+    .where(eq(pointsHistory.id, pointsHistoryId))
+    .limit(1);
+  
+  if (entry.length === 0) {
+    throw new Error("Entrada de pontos não encontrada");
+  }
+  
+  const pointsEntry = entry[0];
+  
+  // Remover os pontos do cliente
+  await db.update(clients)
+    .set({ 
+      totalPoints: sql`${clients.totalPoints} - ${pointsEntry.points}` 
+    })
+    .where(eq(clients.id, pointsEntry.clientId));
+  
+  // Deletar a entrada do histórico
+  await db.delete(pointsHistory)
+    .where(eq(pointsHistory.id, pointsHistoryId));
+}

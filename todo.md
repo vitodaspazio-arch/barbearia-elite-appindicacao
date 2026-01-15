@@ -71,3 +71,8 @@
 
 ## Correção de Redirecionamento
 - [x] Corrigir redirecionamento após login bem-sucedido para o dashboard
+
+## Melhorias de Usabilidade
+- [x] Substituir dropdown de seleção de cliente por campo de busca com autocomplete
+- [x] Adicionar funcionalidade para remover/estornar pontos de lançamentos errados
+- [x] Implementar componente Combobox do shadcn/ui para busca de clientes

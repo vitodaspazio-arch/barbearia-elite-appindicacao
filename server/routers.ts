@@ -190,6 +190,13 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getPointsHistoryByClient(input.clientId);
       }),
+    
+    remove: protectedProcedure
+      .input(z.object({ pointsHistoryId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.removePointsEntry(input.pointsHistoryId);
+        return { success: true };
+      }),
   }),
 
   dashboard: router({

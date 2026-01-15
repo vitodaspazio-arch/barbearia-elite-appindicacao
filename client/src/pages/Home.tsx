@@ -8,9 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { ClientCombobox } from "@/components/ClientCombobox";
+import { ReferralCombobox } from "@/components/ReferralCombobox";
 
 export default function Home() {
   const { user, loading, isAuthenticated, logout } = useAuth();
@@ -20,6 +22,8 @@ export default function Home() {
   const [clubConversionOpen, setClubConversionOpen] = useState(false);
   const [pointsConsultOpen, setPointsConsultOpen] = useState(false);
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
+  const [selectedReferrerId, setSelectedReferrerId] = useState<string>("");
+  const [selectedConversionReferralId, setSelectedConversionReferralId] = useState<string>("");
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -41,7 +45,7 @@ export default function Home() {
   const { data: topReferrers = [] } = trpc.dashboard.getTopReferrers.useQuery({ limit: 3 }, {
     enabled: isAuthenticated,
   });
-  const { data: pointsHistory = [] } = trpc.points.getHistory.useQuery(
+  const { data: pointsHistory = [], refetch: refetchPointsHistory } = trpc.points.getHistory.useQuery(
     { clientId: selectedClientId! },
     { enabled: !!selectedClientId }
   );
@@ -83,6 +87,19 @@ export default function Home() {
     },
     onError: (error) => {
       toast.error(`Erro ao registrar adesão: ${error.message}`);
+    },
+  });
+
+  const removePointsMutation = trpc.points.remove.useMutation({
+    onSuccess: () => {
+      toast.success("Pontos removidos com sucesso!");
+      refetchClients();
+      if (selectedClientId) {
+        refetchPointsHistory();
+      }
+    },
+    onError: (error) => {
+      toast.error(`Erro ao remover pontos: ${error.message}`);
     },
   });
 
@@ -258,18 +275,14 @@ export default function Home() {
                 <form onSubmit={handleCreateReferral} className="space-y-4">
                   <div>
                     <Label htmlFor="referrerId">Cliente Indicador *</Label>
-                    <Select name="referrerId" required>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o cliente" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id.toString()}>
-                            {client.name} ({client.totalPoints} pts)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <ClientCombobox
+                      clients={clients}
+                      value={selectedReferrerId}
+                      onValueChange={setSelectedReferrerId}
+                      placeholder="Buscar cliente indicador..."
+                      required
+                    />
+                    <input type="hidden" name="referrerId" value={selectedReferrerId} required />
                   </div>
                   <Separator />
                   <div>
@@ -319,21 +332,15 @@ export default function Home() {
                 <form onSubmit={handleConvertToClub} className="space-y-4">
                   <div>
                     <Label htmlFor="referralId">Indicação Pendente *</Label>
-                    <Select name="referralId" required>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione a indicação" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {pendingReferrals.map((referral) => {
-                          const referrer = clients.find(c => c.id === referral.referrerId);
-                          return (
-                            <SelectItem key={referral.id} value={referral.id.toString()}>
-                              {referral.referredName} (indicado por {referrer?.name})
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
+                    <ReferralCombobox
+                      referrals={pendingReferrals}
+                      clients={clients}
+                      value={selectedConversionReferralId}
+                      onValueChange={setSelectedConversionReferralId}
+                      placeholder="Buscar indicação pendente..."
+                      required
+                    />
+                    <input type="hidden" name="referralId" value={selectedConversionReferralId} required />
                   </div>
                   <Button type="submit" className="w-full" disabled={convertToClubMutation.isPending}>
                     {convertToClubMutation.isPending ? "Registrando..." : "Confirmar Adesão (+10 pts extras)"}
@@ -399,14 +406,29 @@ export default function Home() {
                             pointsHistory.map((history) => (
                               <Card key={history.id} className="bg-card/50">
                                 <CardContent className="p-3">
-                                  <div className="flex justify-between items-start">
-                                    <div>
+                                  <div className="flex justify-between items-start gap-2">
+                                    <div className="flex-1">
                                       <p className="text-sm">{history.description}</p>
                                       <p className="text-xs text-muted-foreground">
                                         {new Date(history.createdAt).toLocaleString('pt-BR')}
                                       </p>
                                     </div>
-                                    <div className="text-success font-bold">+{history.points} pts</div>
+                                    <div className="flex items-center gap-2">
+                                      <div className="text-success font-bold">+{history.points} pts</div>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                        onClick={() => {
+                                          if (confirm(`Tem certeza que deseja remover esta entrada de pontos?\n\n${history.description}\n+${history.points} pts`)) {
+                                            removePointsMutation.mutate({ pointsHistoryId: history.id });
+                                          }
+                                        }}
+                                        disabled={removePointsMutation.isPending}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </div>
                                   </div>
                                 </CardContent>
                               </Card>
