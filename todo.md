@@ -64,3 +64,7 @@
 
 ## Configuração de Acesso
 - [x] Configurar redirecionamento automático para /login quando não autenticado
+
+## Correções
+- [x] Adicionar senha para usuário OAuth existente
+- [x] Permitir acesso de usuários que já estão autenticados via OAuth
