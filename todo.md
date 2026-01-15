@@ -76,3 +76,11 @@
 - [x] Substituir dropdown de seleção de cliente por campo de busca com autocomplete
 - [x] Adicionar funcionalidade para remover/estornar pontos de lançamentos errados
 - [x] Implementar componente Combobox do shadcn/ui para busca de clientes
+
+## Novas Funcionalidades de Visualização
+- [x] Tornar card "Total de Indicações" clicável para abrir modal com lista completa
+- [x] Mostrar todas as indicações com nome do indicado e indicador
+- [x] Tornar card "Conversões para o Clube" clicável para abrir modal com lista de conversões
+- [x] Mostrar novos membros do clube e quem os indicou
+- [x] Adicionar filtro por período (hoje, últimos 7 dias, últimos 30 dias, personalizado)
+- [x] Aplicar filtro de data em todas as visualizações (indicações, conversões, ranking)

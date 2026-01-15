@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2 } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ClientCombobox } from "@/components/ClientCombobox";
@@ -24,6 +24,9 @@ export default function Home() {
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [selectedReferrerId, setSelectedReferrerId] = useState<string>("");
   const [selectedConversionReferralId, setSelectedConversionReferralId] = useState<string>("");
+  const [allReferralsOpen, setAllReferralsOpen] = useState(false);
+  const [conversionsListOpen, setConversionsListOpen] = useState(false);
+  const [dateFilter, setDateFilter] = useState<string>("all"); // all, today, 7days, 30days, custom
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -145,7 +148,40 @@ export default function Home() {
 
   // Redirecionamento agora é feito no useEffect
 
-  const pendingReferrals = referrals.filter(r => r.status === 'pending');
+  // Função de filtro por data
+  const filterByDate = (date: Date) => {
+    const now = new Date();
+    const itemDate = new Date(date);
+    
+    switch (dateFilter) {
+      case 'today':
+        return itemDate.toDateString() === now.toDateString();
+      case '7days':
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        return itemDate >= sevenDaysAgo;
+      case '30days':
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        return itemDate >= thirtyDaysAgo;
+      case 'all':
+      default:
+        return true;
+    }
+  };
+
+  // Aplicar filtro de data
+  const filteredReferrals = referrals.filter(r => filterByDate(r.createdAt));
+  const pendingReferrals = filteredReferrals.filter(r => r.status === 'pending');
+  const allReferrals = filteredReferrals; // Todas as indicações filtradas
+  const convertedReferrals = filteredReferrals.filter(r => r.status === 'converted'); // Conversões filtradas
+  
+  // Calcular stats filtradas
+  const filteredStats = {
+    totalReferrals: filteredReferrals.length,
+    convertedReferrals: convertedReferrals.length,
+    conversionRate: filteredReferrals.length > 0 
+      ? Math.round((convertedReferrals.length / filteredReferrals.length) * 100 * 10) / 10
+      : 0
+  };
 
   return (
     <div className="min-h-screen p-4 md:p-6 lg:p-8">
@@ -170,28 +206,61 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Filtro de Data */}
+      <div className="container mb-6">
+        <Card className="glass-effect neo-shadow">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-muted-foreground" />
+                <Label className="text-sm font-medium">Filtrar por período:</Label>
+              </div>
+              <Select value={dateFilter} onValueChange={setDateFilter}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os períodos</SelectItem>
+                  <SelectItem value="today">Hoje</SelectItem>
+                  <SelectItem value="7days">Últimos 7 dias</SelectItem>
+                  <SelectItem value="30days">Últimos 30 dias</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Dashboard Stats */}
       <div className="container mb-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="glass-effect neo-shadow geometric-accent">
+          <Card 
+            className="glass-effect neo-shadow geometric-accent cursor-pointer hover:scale-105 transition-transform"
+            onClick={() => setAllReferralsOpen(true)}
+          >
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Total de Indicações
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold">{stats?.totalReferrals || 0}</div>
+              <div className="text-3xl font-bold">{filteredStats.totalReferrals}</div>
+              <p className="text-xs text-muted-foreground mt-2">Clique para ver detalhes</p>
             </CardContent>
           </Card>
 
-          <Card className="glass-effect neo-shadow geometric-accent">
+          <Card 
+            className="glass-effect neo-shadow geometric-accent cursor-pointer hover:scale-105 transition-transform"
+            onClick={() => setConversionsListOpen(true)}
+          >
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Conversões para o Clube
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-success">{stats?.convertedReferrals || 0}</div>
+              <div className="text-3xl font-bold text-success">{filteredStats.convertedReferrals}</div>
+              <p className="text-xs text-muted-foreground mt-2">Clique para ver detalhes</p>
             </CardContent>
           </Card>
 
@@ -202,7 +271,7 @@ export default function Home() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-accent">{stats?.conversionRate || 0}%</div>
+              <div className="text-3xl font-bold text-accent">{filteredStats.conversionRate}%</div>
             </CardContent>
           </Card>
         </div>
@@ -491,6 +560,96 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* Modal: Lista de Todas as Indicações */}
+      <Dialog open={allReferralsOpen} onOpenChange={setAllReferralsOpen}>
+        <DialogContent className="glass-effect max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Todas as Indicações</DialogTitle>
+            <DialogDescription>
+              Lista completa de indicações registradas no sistema
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            {allReferrals.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">Nenhuma indicação registrada ainda</p>
+            ) : (
+              allReferrals.map((referral) => {
+                const referrer = clients.find(c => c.id === referral.referrerId);
+                return (
+                  <Card key={referral.id} className="bg-card/50">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p className="font-semibold text-lg">{referral.referredName}</p>
+                          <p className="text-sm text-muted-foreground">{referral.referredEmail}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Indicado por: <span className="font-medium text-foreground">{referrer?.name || 'Desconhecido'}</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Data: {new Date(referral.createdAt).toLocaleDateString('pt-BR')}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <span className={`text-xs px-2 py-1 rounded ${
+                            referral.status === 'converted' 
+                              ? 'bg-success/20 text-success' 
+                              : 'bg-muted text-muted-foreground'
+                          }`}>
+                            {referral.status === 'converted' ? 'Convertido' : 'Pendente'}
+                          </span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Lista de Conversões para o Clube */}
+      <Dialog open={conversionsListOpen} onOpenChange={setConversionsListOpen}>
+        <DialogContent className="glass-effect max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Conversões para o Clube</DialogTitle>
+            <DialogDescription>
+              Novos membros do clube e seus indicadores
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            {convertedReferrals.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">Nenhuma conversão registrada ainda</p>
+            ) : (
+              convertedReferrals.map((referral) => {
+                const referrer = clients.find(c => c.id === referral.referrerId);
+                return (
+                  <Card key={referral.id} className="bg-success/10 border-success/30">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p className="font-semibold text-lg text-success">{referral.referredName}</p>
+                          <p className="text-sm text-muted-foreground">{referral.referredEmail}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Indicado por: <span className="font-medium text-success">{referrer?.name || 'Desconhecido'}</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Data de conversão: {referral.convertedAt ? new Date(referral.convertedAt).toLocaleDateString('pt-BR') : 'N/A'}
+                          </p>
+                        </div>
+                        <div className="text-success font-bold text-xl">
+                          +20 pts
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
