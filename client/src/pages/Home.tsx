@@ -190,7 +190,17 @@ export default function Home() {
       <div className="container mb-8">
         <div className="flex justify-between items-start">
           <div className="flex items-start gap-6">
-            <img src="/logo-spazio.png" alt="Barbearia Spazio di Vito" className="h-24 md:h-32 lg:h-36 w-auto" />
+            {/* Logo com efeito luminoso pulsante */}
+            <div className="flex flex-col items-center gap-2">
+              <img 
+                src="/logo-spazio.png" 
+                alt="Barbearia Spazio di Vito" 
+                className="h-40 md:h-48 lg:h-56 w-auto action-glow"
+              />
+              <p className="text-xs text-white/80 font-semibold tracking-wider uppercase">
+                Sistema de Indicações
+              </p>
+            </div>
             <div>
               <h1 className="text-4xl md:text-5xl font-bold mb-2 text-center md:text-left">
                 Central de Comando

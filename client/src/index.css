@@ -215,10 +215,10 @@
 /* Efeito de brilho para botões de ação */
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(255, 107, 0, 0.3);
+    filter: brightness(1.4) contrast(1.2) drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.5));
   }
   50% {
-    box-shadow: 0 0 30px rgba(255, 107, 0, 0.6);
+    filter: brightness(1.6) contrast(1.3) drop-shadow(0 0 30px rgba(255, 255, 255, 1)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.7));
   }
 }
 

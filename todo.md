@@ -94,3 +94,9 @@
 - [x] Adicionar botão WhatsApp no painel de consulta de pontos
 - [x] Gerar mensagem automática com pontos atuais e posição no ranking
 - [x] Integrar com WhatsApp Web para envio direto
+
+## Melhorias Visuais da Logo
+- [x] Aumentar significativamente o tamanho da logo
+- [x] Aplicar efeito de brilho pulsante (luminoso neon)
+- [x] Deixar o branco mais acessado com efeito de luz
+- [x] Adicionar texto "SISTEMA DE INDICAÇÕES" abaixo da logo
