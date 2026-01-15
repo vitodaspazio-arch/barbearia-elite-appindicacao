@@ -103,3 +103,7 @@
 
 ## Ajuste de Cor da Logo
 - [x] Aplicar filtros CSS para transformar logo em branco puro intenso
+
+## Correção de Botões de Ações
+- [x] Corrigir aparência dos botões "Registrar Adesão ao Clube" e "Consultar Pontos"
+- [x] Garantir cores corretas (azul/laranja) e visibilidade de ícones e textos

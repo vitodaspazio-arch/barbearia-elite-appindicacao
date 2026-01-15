@@ -396,7 +396,7 @@ export default function Home() {
               <DialogTrigger asChild>
                 <Button
                   size="lg"
-                  className="w-full h-24 text-xl bg-primary hover:bg-primary/90 text-primary-foreground neo-shadow action-glow"
+                  className="w-full h-24 text-xl bg-primary hover:bg-primary/90 text-primary-foreground neo-shadow"
                 >
                   <Award className="mr-3 h-8 w-8" />
                   Registrar Adesão ao Clube
