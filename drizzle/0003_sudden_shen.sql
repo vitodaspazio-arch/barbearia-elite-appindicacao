@@ -1,0 +1,1 @@
+ALTER TABLE `clients` ADD `barber` enum('Hierro','Cauê','Ariel','Leandro');

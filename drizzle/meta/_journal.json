@@ -22,6 +22,13 @@
       "when": 1768440662552,
       "tag": "0002_misty_zaran",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1768918728112,
+      "tag": "0003_sudden_shen",
+      "breakpoints": true
     }
   ]
 }

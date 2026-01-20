@@ -110,10 +110,12 @@ export default function Home() {
   const handleCreateClient = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const barberValue = formData.get("barber") as string;
     createClientMutation.mutate({
       name: formData.get("name") as string,
       email: formData.get("email") as string,
       phone: formData.get("phone") as string,
+      barber: barberValue ? (barberValue as "Hierro" | "Cau\u00ea" | "Ariel" | "Leandro") : undefined,
     });
   };
 
@@ -327,6 +329,20 @@ export default function Home() {
                   <div>
                     <Label htmlFor="phone">Telefone</Label>
                     <Input id="phone" name="phone" type="tel" />
+                  </div>
+                  <div>
+                    <Label htmlFor="barber">Barbeiro Responsável</Label>
+                    <Select name="barber">
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o barbeiro" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Hierro">Hierro</SelectItem>
+                        <SelectItem value="Cauê">Cauê</SelectItem>
+                        <SelectItem value="Ariel">Ariel</SelectItem>
+                        <SelectItem value="Leandro">Leandro</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <Button type="submit" className="w-full" disabled={createClientMutation.isPending}>
                     {createClientMutation.isPending ? "Cadastrando..." : "Cadastrar Cliente"}

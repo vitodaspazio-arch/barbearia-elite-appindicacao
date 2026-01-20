@@ -111,3 +111,9 @@
 ## Correções da Tela de Login
 - [x] Corrigir botão "Entrar" que está aparecendo branco
 - [x] Aplicar efeito de brilho branco na logo da tela de login (igual ao dashboard)
+
+## Campo de Barbeiro Responsável
+- [x] Adicionar campo "Barbeiro" na tabela de clientes
+- [x] Criar menu suspenso com opções: Hierro, Cauê, Ariel, Leandro
+- [x] Adicionar campo no formulário de cadastro de novo cliente
+- [x] Atualizar procedure de criação de cliente para salvar barbeiro

@@ -83,12 +83,14 @@ export const appRouter = router({
         name: z.string().min(1, "Nome é obrigatório"),
         email: z.string().email("Email inválido"),
         phone: z.string().optional(),
+        barber: z.enum(["Hierro", "Cau\u00ea", "Ariel", "Leandro"]).optional(),
       }))
       .mutation(async ({ input }) => {
         await db.createClient({
           name: input.name,
           email: input.email,
           phone: input.phone || null,
+          barber: input.barber || null,
           totalPoints: 0,
         });
         return { success: true };

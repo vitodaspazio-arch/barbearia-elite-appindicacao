@@ -27,6 +27,7 @@ export const clients = mysqlTable("clients", {
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull().unique(),
   phone: varchar("phone", { length: 20 }),
+  barber: mysqlEnum("barber", ["Hierro", "Cau\u00ea", "Ariel", "Leandro"]),
   totalPoints: int("totalPoints").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
