@@ -117,3 +117,16 @@
 - [x] Criar menu suspenso com opções: Hierro, Cauê, Ariel, Leandro
 - [x] Adicionar campo no formulário de cadastro de novo cliente
 - [x] Atualizar procedure de criação de cliente para salvar barbeiro
+
+## Investigação de Erro de Login
+- [ ] Verificar logs do servidor para identificar erro de autenticação
+- [ ] Testar credenciais no banco de dados
+- [ ] Verificar se token JWT está sendo gerado corretamente
+- [ ] Corrigir problema identificado sem alterar estrutura
+
+## Lista de Indicados com WhatsApp
+- [x] Criar nova seção "Lista de Indicados" no dashboard
+- [x] Exibir todos os clientes que foram indicados (amigos)
+- [x] Mostrar nome do indicado, telefone e quem indicou
+- [x] Adicionar botão WhatsApp ao lado de cada indicado
+- [x] Gerar mensagem automática mencionando quem indicou e convidando para conhecer a barbearia

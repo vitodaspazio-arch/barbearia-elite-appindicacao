@@ -613,6 +613,62 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Seção: Lista de Indicados */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-bold flex items-center gap-2 text-accent">
+          <Users className="h-6 w-6" />
+          Lista de Indicados
+        </h2>
+        <p className="text-sm text-muted-foreground">Clientes que foram indicados e aguardam contato</p>
+        <div className="grid grid-cols-1 gap-3">
+          {referrals.filter(r => r.status === 'pending').length === 0 ? (
+            <Card className="glass-effect neo-shadow">
+              <CardContent className="p-8 text-center">
+                <p className="text-muted-foreground">
+                  Nenhum indicado aguardando contato no momento.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            referrals
+              .filter(r => r.status === 'pending')
+              .map((referral) => {
+                const referrer = clients.find(c => c.id === referral.referrerId);
+                return (
+                  <Card key={referral.id} className="glass-effect neo-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-center">
+                        <div className="flex-1">
+                          <p className="font-semibold text-lg">{referral.referredName}</p>
+                          <p className="text-sm text-muted-foreground">{referral.referredPhone}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Indicado por: <span className="font-medium text-primary">{referrer?.name || 'Desconhecido'}</span>
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Data: {new Date(referral.createdAt).toLocaleDateString('pt-BR')}
+                          </p>
+                        </div>
+                        <Button
+                          size="lg"
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                          onClick={() => {
+                            const message = `Olá ${referral.referredName}! Tudo bem? Meu nome é da Barbearia Spazio di Vito. O ${referrer?.name || 'seu amigo'} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
+                            const phone = (referral.referredPhone || '').replace(/\D/g, '');
+                            window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(message)}`, '_blank');
+                          }}
+                        >
+                          <MessageCircle className="h-5 w-5 mr-2" />
+                          WhatsApp
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+          )}
+        </div>
+      </div>
+
       {/* Modal: Lista de Todas as Indicações */}
       <Dialog open={allReferralsOpen} onOpenChange={setAllReferralsOpen}>
         <DialogContent className="glass-effect max-w-3xl max-h-[80vh] overflow-y-auto">
