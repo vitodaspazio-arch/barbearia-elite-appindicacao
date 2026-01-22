@@ -130,3 +130,17 @@
 - [x] Mostrar nome do indicado, telefone e quem indicou
 - [x] Adicionar botão WhatsApp ao lado de cada indicado
 - [x] Gerar mensagem automática mencionando quem indicou e convidando para conhecer a barbearia
+
+## Melhorias Pendentes
+
+### Filtro de Data Avançado
+- [x] Adicionar componente Calendar do shadcn/ui
+- [x] Criar opção de período personalizado com data inicial e final
+- [x] Implementar Popover com calendário interativo
+
+### Botão Marcar como Contatado
+- [x] Adicionar campo contactedAt na tabela referrals
+- [x] Criar procedure markAsContacted no backend
+- [x] Adicionar botão "Marcar como Contatado" na lista de indicados
+- [x] Mudar visual do card quando já foi contatado
+- [x] Adicionar mutation no frontend para marcar como contatado

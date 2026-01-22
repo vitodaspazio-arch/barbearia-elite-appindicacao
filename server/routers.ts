@@ -184,6 +184,13 @@ export const appRouter = router({
 
         return { success: true };
       }),
+
+    markAsContacted: protectedProcedure
+      .input(z.object({ referralId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.markReferralAsContacted(input.referralId);
+        return { success: true };
+      }),
   }),
 
   points: router({

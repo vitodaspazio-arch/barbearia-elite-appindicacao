@@ -6,9 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle, Check } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ClientCombobox } from "@/components/ClientCombobox";
@@ -27,6 +31,8 @@ export default function Home() {
   const [allReferralsOpen, setAllReferralsOpen] = useState(false);
   const [conversionsListOpen, setConversionsListOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<string>("all"); // all, today, 7days, 30days, custom
+  const [customDateRange, setCustomDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -90,6 +96,16 @@ export default function Home() {
     },
     onError: (error) => {
       toast.error(`Erro ao registrar adesão: ${error.message}`);
+    },
+  });
+
+  const markAsContactedMutation = trpc.referrals.markAsContacted.useMutation({
+    onSuccess: () => {
+      toast.success("Indicado marcado como contatado!");
+      refetchReferrals();
+    },
+    onError: (error) => {
+      toast.error(`Erro ao marcar como contatado: ${error.message}`);
     },
   });
 
@@ -165,6 +181,15 @@ export default function Home() {
       case '30days':
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         return itemDate >= thirtyDaysAgo;
+      case 'custom':
+        if (customDateRange.from && customDateRange.to) {
+          const from = new Date(customDateRange.from);
+          from.setHours(0, 0, 0, 0);
+          const to = new Date(customDateRange.to);
+          to.setHours(23, 59, 59, 999);
+          return itemDate >= from && itemDate <= to;
+        }
+        return true;
       case 'all':
       default:
         return true;
@@ -228,17 +253,57 @@ export default function Home() {
                 <Calendar className="h-5 w-5 text-muted-foreground" />
                 <Label className="text-sm font-medium">Filtrar por período:</Label>
               </div>
-              <Select value={dateFilter} onValueChange={setDateFilter}>
-                <SelectTrigger className="w-[200px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os períodos</SelectItem>
-                  <SelectItem value="today">Hoje</SelectItem>
-                  <SelectItem value="7days">Últimos 7 dias</SelectItem>
-                  <SelectItem value="30days">Últimos 30 dias</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-2">
+                <Select value={dateFilter} onValueChange={(value) => {
+                  setDateFilter(value);
+                  if (value !== 'custom') {
+                    setCustomDateRange({ from: undefined, to: undefined });
+                  }
+                }}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os períodos</SelectItem>
+                    <SelectItem value="today">Hoje</SelectItem>
+                    <SelectItem value="7days">Últimos 7 dias</SelectItem>
+                    <SelectItem value="30days">Últimos 30 dias</SelectItem>
+                    <SelectItem value="custom">Período personalizado</SelectItem>
+                  </SelectContent>
+                </Select>
+                {dateFilter === 'custom' && (
+                  <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <Button variant="outline" className="w-[280px] justify-start text-left font-normal">
+                        <Calendar className="mr-2 h-4 w-4" />
+                        {customDateRange.from && customDateRange.to ? (
+                          <>
+                            {format(customDateRange.from, "dd/MM/yyyy", { locale: ptBR })} -{" "}
+                            {format(customDateRange.to, "dd/MM/yyyy", { locale: ptBR })}
+                          </>
+                        ) : (
+                          <span>Selecione o período</span>
+                        )}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <CalendarComponent
+                        mode="range"
+                        selected={{ from: customDateRange.from, to: customDateRange.to }}
+                        onSelect={(range) => {
+                          setCustomDateRange({ from: range?.from, to: range?.to });
+                          if (range?.from && range?.to) {
+                            setCalendarOpen(false);
+                          }
+                        }}
+                        locale={ptBR}
+                        numberOfMonths={2}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -635,11 +700,19 @@ export default function Home() {
               .map((referral) => {
                 const referrer = clients.find(c => c.id === referral.referrerId);
                 return (
-                  <Card key={referral.id} className="glass-effect neo-shadow">
+                  <Card key={referral.id} className={`glass-effect neo-shadow ${referral.contactedAt ? 'opacity-60 border-2 border-green-500' : ''}`}>
                     <CardContent className="p-4">
-                      <div className="flex justify-between items-center">
+                      <div className="flex justify-between items-center gap-3">
                         <div className="flex-1">
-                          <p className="font-semibold text-lg">{referral.referredName}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-lg">{referral.referredName}</p>
+                            {referral.contactedAt && (
+                              <span className="text-xs bg-green-600 text-white px-2 py-1 rounded-full flex items-center gap-1">
+                                <Check className="h-3 w-3" />
+                                Contatado
+                              </span>
+                            )}
+                          </div>
                           <p className="text-sm text-muted-foreground">{referral.referredPhone}</p>
                           <p className="text-xs text-muted-foreground mt-1">
                             Indicado por: <span className="font-medium text-primary">{referrer?.name || 'Desconhecido'}</span>
@@ -647,19 +720,41 @@ export default function Home() {
                           <p className="text-xs text-muted-foreground">
                             Data: {new Date(referral.createdAt).toLocaleDateString('pt-BR')}
                           </p>
+                          {referral.contactedAt && (
+                            <p className="text-xs text-green-600 font-medium mt-1">
+                              Contatado em: {new Date(referral.contactedAt).toLocaleDateString('pt-BR')} às {new Date(referral.contactedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          )}
                         </div>
-                        <Button
-                          size="lg"
-                          className="bg-green-600 hover:bg-green-700 text-white"
-                          onClick={() => {
-                            const message = `Olá ${referral.referredName}! Tudo bem? Meu nome é da Barbearia Spazio di Vito. O ${referrer?.name || 'seu amigo'} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
-                            const phone = (referral.referredPhone || '').replace(/\D/g, '');
-                            window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(message)}`, '_blank');
-                          }}
-                        >
-                          <MessageCircle className="h-5 w-5 mr-2" />
-                          WhatsApp
-                        </Button>
+                        <div className="flex flex-col gap-2">
+                          <Button
+                            size="lg"
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                            onClick={() => {
+                              const message = `Olá ${referral.referredName}! Tudo bem? Meu nome é da Barbearia Spazio di Vito. O ${referrer?.name || 'seu amigo'} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
+                              const phone = (referral.referredPhone || '').replace(/\D/g, '');
+                              window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(message)}`, '_blank');
+                            }}
+                          >
+                            <MessageCircle className="h-5 w-5 mr-2" />
+                            WhatsApp
+                          </Button>
+                          {!referral.contactedAt && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-green-600 text-green-600 hover:bg-green-600 hover:text-white"
+                              onClick={() => {
+                                if (confirm(`Marcar ${referral.referredName} como contatado?`)) {
+                                  markAsContactedMutation.mutate({ referralId: referral.id });
+                                }
+                              }}
+                            >
+                              <Check className="h-4 w-4 mr-2" />
+                              Marcar como Contatado
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

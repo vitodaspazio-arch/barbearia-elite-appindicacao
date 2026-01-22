@@ -50,6 +50,7 @@ export const referrals = mysqlTable("referrals", {
   conversionPointsAwarded: int("conversionPointsAwarded").default(0).notNull(), // Pontos da conversão (10 quando convertido)
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   convertedAt: timestamp("convertedAt"), // Data da conversão ao Clube
+  contactedAt: timestamp("contactedAt"), // Data em que o indicado foi contatado
 });
 
 export type Referral = typeof referrals.$inferSelect;
