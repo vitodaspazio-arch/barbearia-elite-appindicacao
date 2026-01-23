@@ -128,6 +128,18 @@ export async function getClientById(id: number) {
   return result.length > 0 ? result[0] : null;
 }
 
+export async function updateClient(clientId: number, data: Partial<InsertClient>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(clients)
+    .set({ 
+      ...data,
+      updatedAt: new Date()
+    })
+    .where(eq(clients.id, clientId));
+}
+
 export async function updateClientPoints(clientId: number, pointsToAdd: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

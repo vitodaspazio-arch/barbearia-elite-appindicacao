@@ -105,6 +105,20 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await db.getClientById(input.id);
       }),
+
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().min(1, "Nome é obrigatório").optional(),
+        email: z.string().email("Email inválido").optional(),
+        phone: z.string().optional(),
+        barber: z.enum(["Hierro", "Cauê", "Ariel", "Leandro"]).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...updateData } = input;
+        await db.updateClient(id, updateData);
+        return { success: true };
+      }),
   }),
 
   referrals: router({

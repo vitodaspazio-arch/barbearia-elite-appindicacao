@@ -158,3 +158,10 @@
 - [x] Adicionar dropdown de seleção de barbeiro (Todos, Hierro, Cauê, Ariel, Leandro)
 - [x] Filtrar clientes, indicações e ranking por barbeiro selecionado
 - [x] Manter filtro de período funcionando junto com filtro de barbeiro
+
+### Novas Funcionalidades Solicitadas (23/01/2026)
+- [x] Adicionar calendário suspenso no filtro de período dos clientes (igual ao filtro de indicações)
+- [x] Criar página de Gestão de Clientes listando todos os clientes cadastrados
+- [x] Implementar funcionalidade de editar perfil do cliente (nome, email, telefone, barbeiro)
+- [x] Adicionar campo de observações no registro de contato (já implementado anteriormente)
+- [x] Criar visualização filtrada por barbeiro para acompanhamento individual (já implementado anteriormente)

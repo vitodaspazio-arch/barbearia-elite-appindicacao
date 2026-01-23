@@ -13,7 +13,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle, Check } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle, Check, Settings, Edit } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ClientCombobox } from "@/components/ClientCombobox";
@@ -38,6 +38,12 @@ export default function Home() {
   const [selectedReferralForContact, setSelectedReferralForContact] = useState<number | null>(null);
   const [contactNotes, setContactNotes] = useState("");
   const [barberFilter, setBarberFilter] = useState<string>("all"); // all, Hierro, Cauê, Ariel, Leandro
+  const [manageClientsOpen, setManageClientsOpen] = useState(false);
+  const [clientDateFilter, setClientDateFilter] = useState<string>("all");
+  const [clientCustomDateRange, setClientCustomDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
+  const [clientCalendarOpen, setClientCalendarOpen] = useState(false);
+  const [editClientOpen, setEditClientOpen] = useState(false);
+  const [selectedClientForEdit, setSelectedClientForEdit] = useState<any>(null);
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -73,6 +79,18 @@ export default function Home() {
     },
     onError: (error) => {
       toast.error(`Erro ao cadastrar cliente: ${error.message}`);
+    },
+  });
+
+  const updateClientMutation = trpc.clients.update.useMutation({
+    onSuccess: () => {
+      toast.success("Cliente atualizado com sucesso!");
+      refetchClients();
+      setEditClientOpen(false);
+      setSelectedClientForEdit(null);
+    },
+    onError: (error) => {
+      toast.error(`Erro ao atualizar cliente: ${error.message}`);
     },
   });
 
@@ -204,6 +222,35 @@ export default function Home() {
     }
   };
 
+  // Função de filtro por data para clientes
+  const filterClientByDate = (date: Date) => {
+    const now = new Date();
+    const itemDate = new Date(date);
+    
+    switch (clientDateFilter) {
+      case 'today':
+        return itemDate.toDateString() === now.toDateString();
+      case '7days':
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        return itemDate >= sevenDaysAgo;
+      case '30days':
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        return itemDate >= thirtyDaysAgo;
+      case 'custom':
+        if (clientCustomDateRange.from && clientCustomDateRange.to) {
+          const from = new Date(clientCustomDateRange.from);
+          from.setHours(0, 0, 0, 0);
+          const to = new Date(clientCustomDateRange.to);
+          to.setHours(23, 59, 59, 999);
+          return itemDate >= from && itemDate <= to;
+        }
+        return true;
+      case 'all':
+      default:
+        return true;
+    }
+  };
+
   // Aplicar filtro de data e barbeiro
   const filteredReferrals = referrals.filter(r => {
     // Filtro de data
@@ -234,6 +281,9 @@ export default function Home() {
   const filteredClients = barberFilter === 'all' 
     ? clients 
     : clients.filter(c => c.barber === barberFilter);
+
+  // Filtrar clientes por data para o modal de gestão
+  const filteredClientsForManagement = clients.filter(c => filterClientByDate(c.createdAt));
 
   return (
     <div className="min-h-screen p-4 md:p-6 lg:p-8">
@@ -497,6 +547,16 @@ export default function Home() {
                 </form>
               </DialogContent>
             </Dialog>
+
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full h-16 text-lg border-success text-success hover:bg-success/10 neo-shadow"
+              onClick={() => setManageClientsOpen(true)}
+            >
+              <Settings className="mr-3 h-6 w-6" />
+              Gerenciar Clientes
+            </Button>
           </div>
 
           {/* Coluna Direita - Ações (Azul/Laranja) */}
@@ -890,6 +950,208 @@ export default function Home() {
               })
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Gerenciar Clientes */}
+      <Dialog open={manageClientsOpen} onOpenChange={setManageClientsOpen}>
+        <DialogContent className="glass-effect max-w-5xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Gerenciar Clientes</DialogTitle>
+            <DialogDescription>
+              Lista completa de clientes cadastrados no sistema
+            </DialogDescription>
+          </DialogHeader>
+          
+          {/* Filtro de Período */}
+          <div className="flex items-center gap-6 flex-wrap mb-4 p-4 bg-muted/30 rounded-lg">
+            <div className="flex items-center gap-4">
+              <Calendar className="h-5 w-5 text-primary" />
+              <span className="text-sm font-medium">Filtrar por período:</span>
+              <Select value={clientDateFilter} onValueChange={setClientDateFilter}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os períodos</SelectItem>
+                  <SelectItem value="today">Hoje</SelectItem>
+                  <SelectItem value="7days">Últimos 7 dias</SelectItem>
+                  <SelectItem value="30days">Últimos 30 dias</SelectItem>
+                  <SelectItem value="custom">Período personalizado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {clientDateFilter === 'custom' && (
+              <Popover open={clientCalendarOpen} onOpenChange={setClientCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="w-[280px] justify-start text-left font-normal">
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {clientCustomDateRange.from && clientCustomDateRange.to ? (
+                      <>
+                        {format(clientCustomDateRange.from, "dd/MM/yyyy", { locale: ptBR })} -{" "}
+                        {format(clientCustomDateRange.to, "dd/MM/yyyy", { locale: ptBR })}
+                      </>
+                    ) : (
+                      <span>Selecione o período</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="range"
+                    selected={{ from: clientCustomDateRange.from, to: clientCustomDateRange.to }}
+                    onSelect={(range) => {
+                      setClientCustomDateRange({ from: range?.from, to: range?.to });
+                      if (range?.from && range?.to) {
+                        setClientCalendarOpen(false);
+                      }
+                    }}
+                    locale={ptBR}
+                    numberOfMonths={2}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            {filteredClientsForManagement.length === 0 ? (
+              <Card className="glass-effect">
+                <CardContent className="p-8 text-center">
+                  <p className="text-muted-foreground">
+                    Nenhum cliente encontrado no período selecionado.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              filteredClientsForManagement.map((client) => (
+                <Card key={client.id} className="glass-effect hover:border-primary/50 transition-colors">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold text-lg">{client.name}</h3>
+                          {client.barber && (
+                            <span className="text-xs bg-primary/20 text-primary px-2 py-1 rounded-full">
+                              {client.barber}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">{client.email}</p>
+                        {client.phone && (
+                          <p className="text-xs text-muted-foreground mt-1">{client.phone}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Cadastrado em: {new Date(client.createdAt).toLocaleDateString('pt-BR')}
+                        </p>
+                        <div className="mt-2">
+                          <span className="text-sm font-medium text-primary">
+                            {client.totalPoints} pontos acumulados
+                          </span>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedClientForEdit(client);
+                          setEditClientOpen(true);
+                        }}
+                      >
+                        <Edit className="h-4 w-4 mr-2" />
+                        Editar
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Editar Cliente */}
+      <Dialog open={editClientOpen} onOpenChange={setEditClientOpen}>
+        <DialogContent className="glass-effect">
+          <DialogHeader>
+            <DialogTitle>Editar Cliente</DialogTitle>
+            <DialogDescription>
+              Atualize as informações do cliente
+            </DialogDescription>
+          </DialogHeader>
+          {selectedClientForEdit && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                const barberValue = formData.get("barber") as string;
+                updateClientMutation.mutate({
+                  id: selectedClientForEdit.id,
+                  name: formData.get("name") as string,
+                  email: formData.get("email") as string,
+                  phone: formData.get("phone") as string || undefined,
+                  barber: barberValue ? (barberValue as "Hierro" | "Cauê" | "Ariel" | "Leandro") : undefined,
+                });
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <Label htmlFor="edit-name">Nome Completo *</Label>
+                <Input
+                  id="edit-name"
+                  name="name"
+                  defaultValue={selectedClientForEdit.name}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-email">Email *</Label>
+                <Input
+                  id="edit-email"
+                  name="email"
+                  type="email"
+                  defaultValue={selectedClientForEdit.email}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-phone">Telefone</Label>
+                <Input
+                  id="edit-phone"
+                  name="phone"
+                  type="tel"
+                  defaultValue={selectedClientForEdit.phone || ""}
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-barber">Barbeiro Responsável</Label>
+                <Select name="barber" defaultValue={selectedClientForEdit.barber || undefined}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o barbeiro" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Hierro">Hierro</SelectItem>
+                    <SelectItem value="Cauê">Cauê</SelectItem>
+                    <SelectItem value="Ariel">Ariel</SelectItem>
+                    <SelectItem value="Leandro">Leandro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditClientOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit">
+                  Salvar Alterações
+                </Button>
+              </div>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
 
