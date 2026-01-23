@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
@@ -33,6 +34,10 @@ export default function Home() {
   const [dateFilter, setDateFilter] = useState<string>("all"); // all, today, 7days, 30days, custom
   const [customDateRange, setCustomDateRange] = useState<{ from: Date | undefined; to: Date | undefined }>({ from: undefined, to: undefined });
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [contactNotesOpen, setContactNotesOpen] = useState(false);
+  const [selectedReferralForContact, setSelectedReferralForContact] = useState<number | null>(null);
+  const [contactNotes, setContactNotes] = useState("");
+  const [barberFilter, setBarberFilter] = useState<string>("all"); // all, Hierro, Cauê, Ariel, Leandro
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -103,6 +108,9 @@ export default function Home() {
     onSuccess: () => {
       toast.success("Indicado marcado como contatado!");
       refetchReferrals();
+      setContactNotesOpen(false);
+      setContactNotes("");
+      setSelectedReferralForContact(null);
     },
     onError: (error) => {
       toast.error(`Erro ao marcar como contatado: ${error.message}`);
@@ -196,8 +204,19 @@ export default function Home() {
     }
   };
 
-  // Aplicar filtro de data
-  const filteredReferrals = referrals.filter(r => filterByDate(r.createdAt));
+  // Aplicar filtro de data e barbeiro
+  const filteredReferrals = referrals.filter(r => {
+    // Filtro de data
+    if (!filterByDate(r.createdAt)) return false;
+    
+    // Filtro de barbeiro
+    if (barberFilter !== 'all') {
+      const referrer = clients.find(c => c.id === r.referrerId);
+      if (!referrer || referrer.barber !== barberFilter) return false;
+    }
+    
+    return true;
+  });
   const pendingReferrals = filteredReferrals.filter(r => r.status === 'pending');
   const allReferrals = filteredReferrals; // Todas as indicações filtradas
   const convertedReferrals = filteredReferrals.filter(r => r.status === 'converted'); // Conversões filtradas
@@ -210,6 +229,11 @@ export default function Home() {
       ? Math.round((convertedReferrals.length / filteredReferrals.length) * 100 * 10) / 10
       : 0
   };
+
+  // Filtrar clientes por barbeiro para o ranking
+  const filteredClients = barberFilter === 'all' 
+    ? clients 
+    : clients.filter(c => c.barber === barberFilter);
 
   return (
     <div className="min-h-screen p-4 md:p-6 lg:p-8">
@@ -248,18 +272,11 @@ export default function Home() {
       <div className="container mb-6">
         <Card className="glass-effect neo-shadow">
           <CardContent className="p-4">
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-muted-foreground" />
-                <Label className="text-sm font-medium">Filtrar por período:</Label>
-              </div>
-              <div className="flex gap-2">
-                <Select value={dateFilter} onValueChange={(value) => {
-                  setDateFilter(value);
-                  if (value !== 'custom') {
-                    setCustomDateRange({ from: undefined, to: undefined });
-                  }
-                }}>
+            <div className="flex items-center gap-6 flex-wrap">
+              <div className="flex items-center gap-4">
+                <Calendar className="h-5 w-5 text-primary" />
+                <span className="text-sm font-medium">Filtrar por período:</span>
+                <Select value={dateFilter} onValueChange={setDateFilter}>
                   <SelectTrigger className="w-[200px]">
                     <SelectValue />
                   </SelectTrigger>
@@ -271,7 +288,24 @@ export default function Home() {
                     <SelectItem value="custom">Período personalizado</SelectItem>
                   </SelectContent>
                 </Select>
-                {dateFilter === 'custom' && (
+              </div>
+              <div className="flex items-center gap-4">
+                <Users className="h-5 w-5 text-primary" />
+                <span className="text-sm font-medium">Filtrar por barbeiro:</span>
+                <Select value={barberFilter} onValueChange={setBarberFilter}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos os barbeiros</SelectItem>
+                    <SelectItem value="Hierro">Hierro</SelectItem>
+                    <SelectItem value="Cauê">Cauê</SelectItem>
+                    <SelectItem value="Ariel">Ariel</SelectItem>
+                    <SelectItem value="Leandro">Leandro</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {dateFilter === 'custom' && (
                   <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className="w-[280px] justify-start text-left font-normal">
@@ -303,7 +337,6 @@ export default function Home() {
                     </PopoverContent>
                   </Popover>
                 )}
-              </div>
             </div>
           </CardContent>
         </Card>
@@ -638,7 +671,7 @@ export default function Home() {
           Ranking de Indicadores - Top 3
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {topReferrers.map((client, index) => (
+          {filteredClients.sort((a, b) => b.totalPoints - a.totalPoints).slice(0, 3).map((client, index) => (
             <Card
               key={client.id}
               className={`glass-effect neo-shadow ${
@@ -666,7 +699,7 @@ export default function Home() {
               </CardContent>
             </Card>
           ))}
-          {topReferrers.length === 0 && (
+          {filteredClients.length === 0 && (
             <Card className="glass-effect neo-shadow col-span-3">
               <CardContent className="p-8 text-center">
                 <p className="text-muted-foreground">
@@ -721,9 +754,16 @@ export default function Home() {
                             Data: {new Date(referral.createdAt).toLocaleDateString('pt-BR')}
                           </p>
                           {referral.contactedAt && (
-                            <p className="text-xs text-green-600 font-medium mt-1">
-                              Contatado em: {new Date(referral.contactedAt).toLocaleDateString('pt-BR')} às {new Date(referral.contactedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                            </p>
+                            <>
+                              <p className="text-xs text-green-600 font-medium mt-1">
+                                Contatado em: {new Date(referral.contactedAt).toLocaleDateString('pt-BR')} às {new Date(referral.contactedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              {referral.contactNotes && (
+                                <p className="text-xs text-muted-foreground mt-1 italic">
+                                  Observações: {referral.contactNotes}
+                                </p>
+                              )}
+                            </>
                           )}
                         </div>
                         <div className="flex flex-col gap-2">
@@ -745,9 +785,8 @@ export default function Home() {
                               variant="outline"
                               className="border-green-600 text-green-600 hover:bg-green-600 hover:text-white"
                               onClick={() => {
-                                if (confirm(`Marcar ${referral.referredName} como contatado?`)) {
-                                  markAsContactedMutation.mutate({ referralId: referral.id });
-                                }
+                                setSelectedReferralForContact(referral.id);
+                                setContactNotesOpen(true);
                               }}
                             >
                               <Check className="h-4 w-4 mr-2" />
@@ -850,6 +889,57 @@ export default function Home() {
                 );
               })
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal: Observações de Contato */}
+      <Dialog open={contactNotesOpen} onOpenChange={setContactNotesOpen}>
+        <DialogContent className="glass-effect">
+          <DialogHeader>
+            <DialogTitle>Marcar como Contatado</DialogTitle>
+            <DialogDescription>
+              Adicione observações sobre o resultado da conversa (opcional)
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <Label htmlFor="contactNotes">Observações</Label>
+              <Textarea
+                id="contactNotes"
+                placeholder="Ex: Agendou para próxima semana, Não tem interesse no momento, Ligar novamente em 15 dias..."
+                value={contactNotes}
+                onChange={(e) => setContactNotes(e.target.value)}
+                rows={4}
+                className="mt-2"
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setContactNotesOpen(false);
+                  setContactNotes("");
+                  setSelectedReferralForContact(null);
+                }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => {
+                  if (selectedReferralForContact) {
+                    markAsContactedMutation.mutate({ 
+                      referralId: selectedReferralForContact,
+                      notes: contactNotes.trim() || undefined
+                    });
+                  }
+                }}
+              >
+                <Check className="h-4 w-4 mr-2" />
+                Confirmar Contato
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

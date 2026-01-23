@@ -51,6 +51,7 @@ export const referrals = mysqlTable("referrals", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   convertedAt: timestamp("convertedAt"), // Data da conversão ao Clube
   contactedAt: timestamp("contactedAt"), // Data em que o indicado foi contatado
+  contactNotes: text("contactNotes"), // Observações sobre o contato (resultado da conversa)
 });
 
 export type Referral = typeof referrals.$inferSelect;

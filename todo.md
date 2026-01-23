@@ -148,3 +148,13 @@
 ### Correções Solicitadas
 - [x] Alterar mensagem do WhatsApp para incluir nome "Victor" ao invés de "Meu nome é da Barbearia"
 - [x] Corrigir problema de cadastro: permitir que clientes que foram indicados possam ser cadastrados como "Novo Cliente" para fazer suas próprias indicações
+
+### Novas Funcionalidades Solicitadas
+- [x] Adicionar campo de observações (contactNotes) na tabela referrals
+- [x] Modificar botão "Marcar como Contatado" para abrir modal com campo de texto para observações
+- [x] Salvar observações junto com data de contato
+- [x] Exibir observações nos cards de indicados já contatados
+- [x] Criar filtro por barbeiro no dashboard
+- [x] Adicionar dropdown de seleção de barbeiro (Todos, Hierro, Cauê, Ariel, Leandro)
+- [x] Filtrar clientes, indicações e ranking por barbeiro selecionado
+- [x] Manter filtro de período funcionando junto com filtro de barbeiro

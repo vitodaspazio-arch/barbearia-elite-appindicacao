@@ -181,12 +181,15 @@ export async function convertReferralToClub(referralId: number) {
     .where(eq(referrals.id, referralId));
 }
 
-export async function markReferralAsContacted(referralId: number) {
+export async function markReferralAsContacted(referralId: number, notes?: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
   await db.update(referrals)
-    .set({ contactedAt: new Date() })
+    .set({ 
+      contactedAt: new Date(),
+      contactNotes: notes || null
+    })
     .where(eq(referrals.id, referralId));
 }
 
