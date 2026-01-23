@@ -81,15 +81,15 @@ export const appRouter = router({
     create: protectedProcedure
       .input(z.object({
         name: z.string().min(1, "Nome é obrigatório"),
-        email: z.string().email("Email inválido"),
-        phone: z.string().optional(),
-        barber: z.enum(["Hierro", "Cau\u00ea", "Ariel", "Leandro"]).optional(),
+        email: z.string().email("Email inválido").optional(),
+        phone: z.string().min(1, "Telefone é obrigatório"),
+        barber: z.enum(["Hierro", "Cauê", "Ariel", "Leandro"]).optional(),
       }))
       .mutation(async ({ input }) => {
         await db.createClient({
           name: input.name,
-          email: input.email,
-          phone: input.phone || null,
+          email: input.email || null,
+          phone: input.phone,
           barber: input.barber || null,
           totalPoints: 0,
         });
@@ -126,16 +126,16 @@ export const appRouter = router({
       .input(z.object({
         referrerId: z.number(),
         referredName: z.string().min(1, "Nome do indicado é obrigatório"),
-        referredEmail: z.string().email("Email inválido"),
-        referredPhone: z.string().optional(),
+        referredEmail: z.string().email("Email inválido").optional(),
+        referredPhone: z.string().min(1, "Telefone é obrigatório"),
       }))
       .mutation(async ({ input }) => {
         // Criar a indicação
         const result = await db.createReferral({
           referrerId: input.referrerId,
           referredName: input.referredName,
-          referredEmail: input.referredEmail,
-          referredPhone: input.referredPhone || null,
+          referredEmail: input.referredEmail || null,
+          referredPhone: input.referredPhone,
           status: 'pending',
           pointsAwarded: 10,
           conversionPointsAwarded: 0,

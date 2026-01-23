@@ -81,6 +81,7 @@ describe("Referral System - Points Logic", () => {
     await caller.clients.create({
       name: "Pedro Costa",
       email: `pedro${timestamp}@example.com`,
+      phone: "11999999998",
     });
 
     const clients = await caller.clients.list();
@@ -91,6 +92,7 @@ describe("Referral System - Points Logic", () => {
       referrerId: testClient!.id,
       referredName: "Ana Lima",
       referredEmail: "ana@example.com",
+      referredPhone: "11988888887",
     });
 
     // Verify initial 10 points
@@ -125,6 +127,7 @@ describe("Referral System - Points Logic", () => {
     await caller.clients.create({
       name: "Carlos Mendes",
       email: `carlos${timestamp}@example.com`,
+      phone: "11999999997",
     });
 
     const clients = await caller.clients.list();
@@ -134,6 +137,7 @@ describe("Referral System - Points Logic", () => {
       referrerId: testClient!.id,
       referredName: "Beatriz Alves",
       referredEmail: "beatriz@example.com",
+      referredPhone: "11988888886",
     });
 
     // First conversion should succeed
@@ -163,6 +167,7 @@ describe("Referral System - Points Logic", () => {
     await caller.clients.create({
       name: "Teste Dashboard",
       email: `dashboard${timestamp}@example.com`,
+      phone: "11999999999",
     });
 
     const clients = await caller.clients.list();
@@ -173,11 +178,13 @@ describe("Referral System - Points Logic", () => {
       referrerId: testClient!.id,
       referredName: "Ref 1",
       referredEmail: "ref1@example.com",
+      referredPhone: "11999999991",
     });
 
     await caller.referrals.create({
       referrerId: testClient!.id,
       referredName: "Ref 2",
+      referredPhone: "11999999992",
       referredEmail: "ref2@example.com",
     });
 
@@ -185,6 +192,7 @@ describe("Referral System - Points Logic", () => {
       referrerId: testClient!.id,
       referredName: "Ref 3",
       referredEmail: "ref3@example.com",
+      referredPhone: "11999999993",
     });
 
     // Convert only 1 to club

@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM referrals WHERE LOWER(referredName) LIKE '%teste%' OR LOWER(referredEmail) LIKE '%teste%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2LAw5tbQJZ2fwWa.f40acdedd80f --database XfHDk2jXpaDo4kaCqo2Fvv --execute DELETE FROM referrals WHERE LOWER(referredName) LIKE '%teste%' OR LOWER(referredEmail) LIKE '%teste%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 171
+}

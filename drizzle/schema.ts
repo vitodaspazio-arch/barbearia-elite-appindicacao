@@ -25,8 +25,8 @@ export type InsertUser = typeof users.$inferInsert;
 export const clients = mysqlTable("clients", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
-  email: varchar("email", { length: 320 }).notNull().unique(),
-  phone: varchar("phone", { length: 20 }),
+  email: varchar("email", { length: 320 }).unique(),
+  phone: varchar("phone", { length: 20 }).notNull(),
   barber: mysqlEnum("barber", ["Hierro", "Cau\u00ea", "Ariel", "Leandro"]),
   totalPoints: int("totalPoints").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -43,8 +43,8 @@ export const referrals = mysqlTable("referrals", {
   id: int("id").autoincrement().primaryKey(),
   referrerId: int("referrerId").notNull(), // Cliente que indicou
   referredName: varchar("referredName", { length: 255 }).notNull(), // Nome do amigo indicado
-  referredEmail: varchar("referredEmail", { length: 320 }).notNull(),
-  referredPhone: varchar("referredPhone", { length: 20 }),
+  referredEmail: varchar("referredEmail", { length: 320 }),
+  referredPhone: varchar("referredPhone", { length: 20 }).notNull(),
   status: mysqlEnum("status", ["pending", "converted"]).default("pending").notNull(), // pending = apenas indicação, converted = virou assinatura
   pointsAwarded: int("pointsAwarded").default(10).notNull(), // Pontos da indicação (10)
   conversionPointsAwarded: int("conversionPointsAwarded").default(0).notNull(), // Pontos da conversão (10 quando convertido)

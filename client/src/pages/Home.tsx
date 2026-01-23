@@ -471,12 +471,12 @@ export default function Home() {
                     <Input id="name" name="name" required />
                   </div>
                   <div>
-                    <Label htmlFor="email">Email *</Label>
-                    <Input id="email" name="email" type="email" required />
+                    <Label htmlFor="phone">Telefone *</Label>
+                    <Input id="phone" name="phone" type="tel" required />
                   </div>
                   <div>
-                    <Label htmlFor="phone">Telefone</Label>
-                    <Input id="phone" name="phone" type="tel" />
+                    <Label htmlFor="email">Email (opcional)</Label>
+                    <Input id="email" name="email" type="email" />
                   </div>
                   <div>
                     <Label htmlFor="barber">Barbeiro Responsável</Label>
@@ -534,12 +534,12 @@ export default function Home() {
                     <Input id="referredName" name="referredName" required />
                   </div>
                   <div>
-                    <Label htmlFor="referredEmail">Email do Indicado *</Label>
-                    <Input id="referredEmail" name="referredEmail" type="email" required />
+                    <Label htmlFor="referredPhone">Telefone do Indicado *</Label>
+                    <Input id="referredPhone" name="referredPhone" type="tel" required />
                   </div>
                   <div>
-                    <Label htmlFor="referredPhone">Telefone do Indicado</Label>
-                    <Input id="referredPhone" name="referredPhone" type="tel" />
+                    <Label htmlFor="referredEmail">Email do Indicado (opcional)</Label>
+                    <Input id="referredEmail" name="referredEmail" type="email" />
                   </div>
                   <Button type="submit" className="w-full" disabled={createReferralMutation.isPending}>
                     {createReferralMutation.isPending ? "Registrando..." : "Registrar Indicação (+10 pts)"}

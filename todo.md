@@ -165,3 +165,11 @@
 - [x] Implementar funcionalidade de editar perfil do cliente (nome, email, telefone, barbeiro)
 - [x] Adicionar campo de observações no registro de contato (já implementado anteriormente)
 - [x] Criar visualização filtrada por barbeiro para acompanhamento individual (já implementado anteriormente)
+
+### Limpeza de Dados e Ajustes (23/01/2026)
+- [x] Remover todos os dados com "teste" no nome ou email
+- [x] Tornar campo email opcional no schema da tabela clients
+- [x] Tornar campo email opcional no schema da tabela referrals
+- [x] Atualizar formulário de cadastro de cliente (email opcional)
+- [x] Atualizar formulário de cadastro de indicação (email opcional)
+- [x] Atualizar validações do backend (procedures tRPC)

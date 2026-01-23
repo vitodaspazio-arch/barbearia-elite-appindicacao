@@ -1,0 +1,289 @@
+{
+  "query": "SELECT id, name, email, phone, barber, totalPoints, createdAt FROM clients ORDER BY createdAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2LAw5tbQJZ2fwWa.f40acdedd80f --database XfHDk2jXpaDo4kaCqo2Fvv --execute SELECT id, name, email, phone, barber, totalPoints, createdAt FROM clients ORDER BY createdAt DESC;",
+  "rows": [
+    {
+      "id": "390010",
+      "name": "Teste Dashboard",
+      "email": "dashboard1769174962117@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "40",
+      "createdAt": "2026-01-23 13:29:22"
+    },
+    {
+      "id": "390009",
+      "name": "Carlos Mendes",
+      "email": "carlos1769174962006@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 13:29:22"
+    },
+    {
+      "id": "390006",
+      "name": "João Silva",
+      "email": "joao1769174961735@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-23 13:29:21"
+    },
+    {
+      "id": "390008",
+      "name": "Pedro Costa",
+      "email": "pedro1769174961899@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 13:29:21"
+    },
+    {
+      "id": "390007",
+      "name": "Cliente Teste Remoção",
+      "email": "test-remove-1769174961748@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-23 13:29:21"
+    },
+    {
+      "id": "390003",
+      "name": "Pedro Costa",
+      "email": "pedro1769173554188@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 13:05:54"
+    },
+    {
+      "id": "390005",
+      "name": "Teste Dashboard",
+      "email": "dashboard1769173554450@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "40",
+      "createdAt": "2026-01-23 13:05:54"
+    },
+    {
+      "id": "390004",
+      "name": "Carlos Mendes",
+      "email": "carlos1769173554311@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 13:05:54"
+    },
+    {
+      "id": "390002",
+      "name": "Cliente Teste Remoção",
+      "email": "test-remove-1769173554012@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-23 13:05:54"
+    },
+    {
+      "id": "390001",
+      "name": "João Silva",
+      "email": "joao1769173553982@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-23 13:05:54"
+    },
+    {
+      "id": "360001",
+      "name": "João Silva",
+      "email": "joao1769171502324@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-23 12:31:42"
+    },
+    {
+      "id": "360005",
+      "name": "Teste Dashboard",
+      "email": "dashboard1769171502727@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "40",
+      "createdAt": "2026-01-23 12:31:42"
+    },
+    {
+      "id": "360004",
+      "name": "Carlos Mendes",
+      "email": "carlos1769171502619@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 12:31:42"
+    },
+    {
+      "id": "360003",
+      "name": "Pedro Costa",
+      "email": "pedro1769171502518@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-23 12:31:42"
+    },
+    {
+      "id": "360002",
+      "name": "Cliente Teste Remoção",
+      "email": "test-remove-1769171502331@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-23 12:31:42"
+    },
+    {
+      "id": "300001",
+      "name": "Carlos Soubia ",
+      "email": "spaziodivito@gmail.com",
+      "phone": "17997435858",
+      "barber": "NULL",
+      "totalPoints": "110",
+      "createdAt": "2026-01-22 13:53:12"
+    },
+    {
+      "id": "270005",
+      "name": "Teste Dashboard",
+      "email": "dashboard1769070389068@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "40",
+      "createdAt": "2026-01-22 08:26:29"
+    },
+    {
+      "id": "270004",
+      "name": "Carlos Mendes",
+      "email": "carlos1769070388967@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-22 08:26:28"
+    },
+    {
+      "id": "270003",
+      "name": "Pedro Costa",
+      "email": "pedro1769070388848@example.com",
+      "phone": "NULL",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-22 08:26:28"
+    },
+    {
+      "id": "270002",
+      "name": "João Silva",
+      "email": "joao1769070388653@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-22 08:26:28"
+    },
+    {
+      "id": "270001",
+      "name": "Cliente Teste Remoção",
+      "email": "test-remove-1769070388645@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-22 08:26:28"
+    },
+    {
+      "id": "240001",
+      "name": "Bruno Ferreira da Silva",
+      "email": "bruno.95_silva@hotmail.com",
+      "phone": "41998007979",
+      "barber": "Ariel",
+      "totalPoints": "80",
+      "createdAt": "2026-01-21 23:38:14"
+    },
+    {
+      "id": "210001",
+      "name": "Luis Fernando Cherubini",
+      "email": "cheruba51@hotmail.com",
+      "phone": "17 99669-2820",
+      "barber": "Ariel",
+      "totalPoints": "60",
+      "createdAt": "2026-01-21 23:08:04"
+    },
+    {
+      "id": "180001",
+      "name": "Daniel Henrique da Rosa Moreira",
+      "email": "danielhrmoreira@gmail.com",
+      "phone": "14991896373",
+      "barber": "Ariel",
+      "totalPoints": "10",
+      "createdAt": "2026-01-21 22:36:41"
+    },
+    {
+      "id": "150001",
+      "name": "Rafael Parise",
+      "email": "rafaelparisesantos@gmail.com",
+      "phone": "1791294737",
+      "barber": "Ariel",
+      "totalPoints": "10",
+      "createdAt": "2026-01-21 21:28:28"
+    },
+    {
+      "id": "120001",
+      "name": "Paulo César de Almeida Júnior",
+      "email": "pauloc.almeidajr@hotmail.com",
+      "phone": "(17) 98128-2963",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-16 21:26:28"
+    },
+    {
+      "id": "90001",
+      "name": "Eduardo Silveira",
+      "email": "eduardoeps@outlook.com",
+      "phone": "(11) 98594-3355",
+      "barber": "NULL",
+      "totalPoints": "20",
+      "createdAt": "2026-01-15 18:29:05"
+    },
+    {
+      "id": "60001",
+      "name": "Mauricio Marques",
+      "email": "mambirigui@gmail.com",
+      "phone": "(17) 99149-2320",
+      "barber": "NULL",
+      "totalPoints": "10",
+      "createdAt": "2026-01-15 14:54:21"
+    },
+    {
+      "id": "30002",
+      "name": "Cliente Teste Remoção",
+      "email": "test-remove-1768442353988@example.com",
+      "phone": "11999999999",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-15 01:59:14"
+    },
+    {
+      "id": "30001",
+      "name": "Lorenzo Lamana",
+      "email": "lorenzolamana@gmail.com",
+      "phone": " (17) 98224-0412",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-15 01:50:19"
+    },
+    {
+      "id": "22",
+      "name": "Ricardo Ferratto",
+      "email": "ferrato@1234.com",
+      "phone": "12345678",
+      "barber": "NULL",
+      "totalPoints": "0",
+      "createdAt": "2026-01-14 21:24:23"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\temail\tphone\tbarber\ttotalPoints\tcreatedAt\n390010\tTeste Dashboard\tdashboard1769174962117@example.com\tNULL\tNULL\t40\t2026-01-23 13:29:22\n390009\tCarlos Mendes\tcarlos1769174962006@example.com\tNULL\tNULL\t20\t2026-01-23 13:29:22\n390006\tJoão Silva\tjoao1769174961735@example.com\t11999999999\tNULL\t10\t2026-01-23 13:29:21\n390008\tPedro Costa\tpedro1769174961899@example.com\tNULL\tNULL\t20\t2026-01-23 13:29:21\n390007\tCliente Teste Remoção\ttest-remove-1769174961748@example.com\t11999999999\tNULL\t0\t2026-01-23 13:29:21\n390003\tPedro Costa\tpedro1769173554188@example.com\tNULL\tNULL\t20\t2026-01-23 13:05:54\n390005\tTeste Dashboard\tdashboard1769173554450@example.com\tNULL\tNULL\t40\t2026-01-23 13:05:54\n390004\tCarlos Mendes\tcarlos1769173554311@example.com\tNULL\tNULL\t20\t2026-01-23 13:05:54\n390002\tCliente Teste Remoção\ttest-remove-1769173554012@example.com\t11999999999\tNULL\t0\t2026-01-23 13:05:54\n390001\tJoão Silva\tjoao1769173553982@example.com\t11999999999\tNULL\t10\t2026-01-23 13:05:54\n360001\tJoão Silva\tjoao1769171502324@example.com\t11999999999\tNULL\t10\t2026-01-23 12:31:42\n360005\tTeste Dashboard\tdashboard1769171502727@example.com\tNULL\tNULL\t40\t2026-01-23 12:31:42\n360004\tCarlos Mendes\tcarlos1769171502619@example.com\tNULL\tNULL\t20\t2026-01-23 12:31:42\n360003\tPedro Costa\tpedro1769171502518@example.com\tNULL\tNULL\t20\t2026-01-23 12:31:42\n360002\tCliente Teste Remoção\ttest-remove-1769171502331@example.com\t11999999999\tNULL\t0\t2026-01-23 12:31:42\n300001\tCarlos Soubia \tspaziodivito@gmail.com\t17997435858\tNULL\t110\t2026-01-22 13:53:12\n270005\tTeste Dashboard\tdashboard1769070389068@example.com\tNULL\tNULL\t40\t2026-01-22 08:26:29\n270004\tCarlos Mendes\tcarlos1769070388967@example.com\tNULL\tNULL\t20\t2026-01-22 08:26:28\n270003\tPedro Costa\tpedro1769070388848@example.com\tNULL\tNULL\t20\t2026-01-22 08:26:28\n270002\tJoão Silva\tjoao1769070388653@example.com\t11999999999\tNULL\t10\t2026-01-22 08:26:28\n270001\tCliente Teste Remoção\ttest-remove-1769070388645@example.com\t11999999999\tNULL\t0\t2026-01-22 08:26:28\n240001\tBruno Ferreira da Silva\tbruno.95_silva@hotmail.com\t41998007979\tAriel\t80\t2026-01-21 23:38:14\n210001\tLuis Fernando Cherubini\tcheruba51@hotmail.com\t17 99669-2820\tAriel\t60\t2026-01-21 23:08:04\n180001\tDaniel Henrique da Rosa Moreira\tdanielhrmoreira@gmail.com\t14991896373\tAriel\t10\t2026-01-21 22:36:41\n150001\tRafael Parise\trafaelparisesantos@gmail.com\t1791294737\tAriel\t10\t2026-01-21 21:28:28\n120001\tPaulo César de Almeida Júnior\tpauloc.almeidajr@hotmail.com\t(17) 98128-2963\tNULL\t10\t2026-01-16 21:26:28\n90001\tEduardo Silveira\teduardoeps@outlook.com\t(11) 98594-3355\tNULL\t20\t2026-01-15 18:29:05\n60001\tMauricio Marques\tmambirigui@gmail.com\t(17) 99149-2320\tNULL\t10\t2026-01-15 14:54:21\n30002\tCliente Teste Remoção\ttest-remove-1768442353988@example.com\t11999999999\tNULL\t0\t2026-01-15 01:59:14\n30001\tLorenzo Lamana\tlorenzolamana@gmail.com\t (17) 98224-0412\tNULL\t0\t2026-01-15 01:50:19\n22\tRicardo Ferratto\tferrato@1234.com\t12345678\tNULL\t0\t2026-01-14 21:24:23\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}
