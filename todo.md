@@ -144,3 +144,7 @@
 - [x] Adicionar botão "Marcar como Contatado" na lista de indicados
 - [x] Mudar visual do card quando já foi contatado
 - [x] Adicionar mutation no frontend para marcar como contatado
+
+### Correções Solicitadas
+- [x] Alterar mensagem do WhatsApp para incluir nome "Victor" ao invés de "Meu nome é da Barbearia"
+- [x] Corrigir problema de cadastro: permitir que clientes que foram indicados possam ser cadastrados como "Novo Cliente" para fazer suas próprias indicações

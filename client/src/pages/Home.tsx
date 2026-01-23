@@ -731,7 +731,7 @@ export default function Home() {
                             size="lg"
                             className="bg-green-600 hover:bg-green-700 text-white"
                             onClick={() => {
-                              const message = `Olá ${referral.referredName}! Tudo bem? Meu nome é da Barbearia Spazio di Vito. O ${referrer?.name || 'seu amigo'} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
+                              const message = `Olá ${referral.referredName}! Tudo bem? Meu nome é Victor, da Barbearia Spazio di Vito. O ${referrer?.name || 'seu amigo'} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
                               const phone = (referral.referredPhone || '').replace(/\D/g, '');
                               window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(message)}`, '_blank');
                             }}

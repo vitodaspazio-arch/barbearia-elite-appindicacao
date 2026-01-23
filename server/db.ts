@@ -99,8 +99,18 @@ export async function createClient(data: InsertClient) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
+  // Verificar se já existe um cliente com esse email
+  const existing = await db.select().from(clients).where(eq(clients.email, data.email)).limit(1);
+  
+  if (existing.length > 0) {
+    // Cliente já existe, retornar o ID existente
+    return { insertId: existing[0].id };
+  }
+  
+  // Cliente não existe, criar novo
   const result = await db.insert(clients).values(data);
-  return result;
+  const insertId = (result as any)[0]?.insertId || (result as any).insertId;
+  return { insertId: Number(insertId) };
 }
 
 export async function getAllClients() {
