@@ -236,6 +236,48 @@ export const appRouter = router({
         return await db.getTopReferrers(input.limit);
       }),
   }),
+
+  // Router de leads comerciais (público para captura de interessados)
+  leads: router({
+    create: publicProcedure
+      .input(z.object({
+        name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+        email: z.string().email("Email inválido"),
+        phone: z.string().min(10, "Telefone inválido"),
+        barbershopName: z.string().min(2, "Nome da barbearia deve ter pelo menos 2 caracteres"),
+        message: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const result = await db.createCommercialLead({
+          ...input,
+          status: 'pending',
+        });
+        return { success: true, leadId: result.insertId };
+      }),
+
+    list: protectedProcedure
+      .query(async ({ ctx }) => {
+        // Apenas admins podem ver leads
+        if (ctx.user.role !== 'admin') {
+          throw new Error('Acesso negado');
+        }
+        return await db.getAllCommercialLeads();
+      }),
+
+    updateStatus: protectedProcedure
+      .input(z.object({
+        leadId: z.number(),
+        status: z.enum(['pending', 'contacted', 'converted', 'rejected']),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Apenas admins podem atualizar status
+        if (ctx.user.role !== 'admin') {
+          throw new Error('Acesso negado');
+        }
+        await db.updateCommercialLeadStatus(input.leadId, input.status);
+        return { success: true };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

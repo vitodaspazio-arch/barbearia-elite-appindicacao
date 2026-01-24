@@ -1,0 +1,37 @@
+{
+  "query": "SELECT id, openId, name, email, role, createdAt, lastSignedIn FROM users ORDER BY createdAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2LAw5tbQJZ2fwWa.f40acdedd80f --database XfHDk2jXpaDo4kaCqo2Fvv --execute SELECT id, openId, name, email, role, createdAt, lastSignedIn FROM users ORDER BY createdAt DESC;",
+  "rows": [
+    {
+      "id": "3060001",
+      "openId": "NULL",
+      "name": "Douglas",
+      "email": "marcucci.doug@gmail.com",
+      "role": "user",
+      "createdAt": "2026-01-24 16:28:45",
+      "lastSignedIn": "2026-01-24 16:30:18"
+    },
+    {
+      "id": "1830001",
+      "openId": "NULL",
+      "name": "Aoliabe",
+      "email": "aoliabecosta96@gmail.com",
+      "role": "user",
+      "createdAt": "2026-01-20 20:38:04",
+      "lastSignedIn": "2026-01-23 13:32:31"
+    },
+    {
+      "id": "1",
+      "openId": "neh5wqvRDNi4yFPGBRzfGi",
+      "name": "Victor Hugo Lopes Xisto",
+      "email": "spaziodivito@gmail.com",
+      "role": "admin",
+      "createdAt": "2026-01-14 21:11:19",
+      "lastSignedIn": "2026-01-24 15:09:23"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\topenId\tname\temail\trole\tcreatedAt\tlastSignedIn\n3060001\tNULL\tDouglas\tmarcucci.doug@gmail.com\tuser\t2026-01-24 16:28:45\t2026-01-24 16:30:18\n1830001\tNULL\tAoliabe\taoliabecosta96@gmail.com\tuser\t2026-01-20 20:38:04\t2026-01-23 13:32:31\n1\tneh5wqvRDNi4yFPGBRzfGi\tVictor Hugo Lopes Xisto\tspaziodivito@gmail.com\tadmin\t2026-01-14 21:11:19\t2026-01-24 15:09:23\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

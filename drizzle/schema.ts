@@ -72,3 +72,20 @@ export const pointsHistory = mysqlTable("pointsHistory", {
 
 export type PointsHistory = typeof pointsHistory.$inferSelect;
 export type InsertPointsHistory = typeof pointsHistory.$inferInsert;
+
+/**
+ * Leads comerciais - Interessados em adquirir o sistema
+ */
+export const commercialLeads = mysqlTable("commercialLeads", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 20 }).notNull(),
+  barbershopName: varchar("barbershopName", { length: 255 }).notNull(),
+  message: text("message"), // Mensagem opcional do interessado
+  status: mysqlEnum("status", ["pending", "contacted", "converted", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type CommercialLead = typeof commercialLeads.$inferSelect;
+export type InsertCommercialLead = typeof commercialLeads.$inferInsert;

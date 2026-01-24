@@ -1,0 +1,9 @@
+{
+  "query": "CREATE TABLE IF NOT EXISTS `commercialLeads` (\n  `id` int AUTO_INCREMENT PRIMARY KEY,\n  `name` varchar(255) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `barbershopName` varchar(255) NOT NULL,\n  `message` text,\n  `status` enum('pending','contacted','converted','rejected') NOT NULL DEFAULT 'pending',\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP\n);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2LAw5tbQJZ2fwWa.f40acdedd80f --database XfHDk2jXpaDo4kaCqo2Fvv --execute CREATE TABLE IF NOT EXISTS `commercialLeads` (\n  `id` int AUTO_INCREMENT PRIMARY KEY,\n  `name` varchar(255) NOT NULL,\n  `email` varchar(320) NOT NULL,\n  `phone` varchar(20) NOT NULL,\n  `barbershopName` varchar(255) NOT NULL,\n  `message` text,\n  `status` enum('pending','contacted','converted','rejected') NOT NULL DEFAULT 'pending',\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP\n);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 267
+}

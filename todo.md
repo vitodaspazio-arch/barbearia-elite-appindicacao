@@ -173,3 +173,13 @@
 - [x] Atualizar formulário de cadastro de cliente (email opcional)
 - [x] Atualizar formulário de cadastro de indicação (email opcional)
 - [x] Atualizar validações do backend (procedures tRPC)
+
+### Modificações no Sistema de Login (24/01/2026)
+- [x] Criar tabela `commercial_leads` no banco de dados para armazenar leads de interesse
+- [x] Criar procedure tRPC `leads.create` para receber dados de leads
+- [x] Remover opção de "Criar Conta" da tela de login
+- [x] Adicionar link "Tenho Interesse" na tela de login
+- [x] Criar modal/formulário de interesse comercial com campos: nome, email, telefone, nome da barbearia
+- [x] Criar painel administrativo para visualizar leads recebidos
+- [x] Botão de WhatsApp para contato direto com leads
+- [x] Sistema de atualização de status (Pendente, Contatado, Convertido, Rejeitado)

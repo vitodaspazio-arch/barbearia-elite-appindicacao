@@ -1,6 +1,6 @@
 import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, clients, referrals, pointsHistory, InsertClient, InsertReferral, InsertPointsHistory } from "../drizzle/schema";
+import { InsertUser, users, clients, referrals, pointsHistory, commercialLeads, InsertClient, InsertReferral, InsertPointsHistory, InsertCommercialLead } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -285,4 +285,31 @@ export async function removePointsEntry(pointsHistoryId: number) {
   // Deletar a entrada do histórico
   await db.delete(pointsHistory)
     .where(eq(pointsHistory.id, pointsHistoryId));
+}
+
+// ===== COMMERCIAL LEADS =====
+
+export async function createCommercialLead(data: InsertCommercialLead) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(commercialLeads).values(data);
+  const insertId = (result as any)[0]?.insertId || (result as any).insertId;
+  return { insertId: Number(insertId) };
+}
+
+export async function getAllCommercialLeads() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.select().from(commercialLeads).orderBy(desc(commercialLeads.createdAt));
+}
+
+export async function updateCommercialLeadStatus(leadId: number, status: 'pending' | 'contacted' | 'converted' | 'rejected') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(commercialLeads)
+    .set({ status })
+    .where(eq(commercialLeads.id, leadId));
 }

@@ -44,6 +44,7 @@ export default function Home() {
   const [clientCalendarOpen, setClientCalendarOpen] = useState(false);
   const [editClientOpen, setEditClientOpen] = useState(false);
   const [selectedClientForEdit, setSelectedClientForEdit] = useState<any>(null);
+  const [leadsOpen, setLeadsOpen] = useState(false);
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -69,6 +70,9 @@ export default function Home() {
     { clientId: selectedClientId! },
     { enabled: !!selectedClientId }
   );
+  const { data: leads = [], refetch: refetchLeads } = trpc.leads.list.useQuery(undefined, {
+    enabled: isAuthenticated && user?.role === 'admin',
+  });
 
   // Mutations
   const createClientMutation = trpc.clients.create.useMutation({
@@ -146,6 +150,16 @@ export default function Home() {
     },
     onError: (error) => {
       toast.error(`Erro ao remover pontos: ${error.message}`);
+    },
+  });
+
+  const updateLeadStatusMutation = trpc.leads.updateStatus.useMutation({
+    onSuccess: () => {
+      toast.success("Status atualizado com sucesso!");
+      refetchLeads();
+    },
+    onError: (error) => {
+      toast.error(`Erro ao atualizar status: ${error.message}`);
     },
   });
 
@@ -720,6 +734,103 @@ export default function Home() {
                 </div>
               </DialogContent>
             </Dialog>
+
+            {/* Botão de Leads Comerciais (apenas para admins) */}
+            {user?.role === 'admin' && (
+              <Dialog open={leadsOpen} onOpenChange={setLeadsOpen}>
+                <DialogTrigger asChild>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full h-24 text-xl border-yellow-500 text-yellow-500 hover:bg-yellow-500/10 neo-shadow"
+                  >
+                    <Users className="mr-3 h-8 w-8" />
+                    Leads Comerciais ({leads.length})
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="glass-effect max-w-4xl max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Leads Comerciais</DialogTitle>
+                    <DialogDescription>
+                      Interessados em adquirir o sistema de indicações
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    {leads.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-8">
+                        Nenhum lead registrado ainda.
+                      </p>
+                    ) : (
+                      leads.map((lead) => (
+                        <Card key={lead.id} className="glass-effect">
+                          <CardContent className="pt-6">
+                            <div className="flex justify-between items-start gap-4">
+                              <div className="flex-1 space-y-2">
+                                <div>
+                                  <span className="font-semibold">Nome:</span> {lead.name}
+                                </div>
+                                <div>
+                                  <span className="font-semibold">Email:</span> {lead.email}
+                                </div>
+                                <div>
+                                  <span className="font-semibold">Telefone:</span> {lead.phone}
+                                </div>
+                                <div>
+                                  <span className="font-semibold">Barbearia:</span> {lead.barbershopName}
+                                </div>
+                                {lead.message && (
+                                  <div>
+                                    <span className="font-semibold">Mensagem:</span>
+                                    <p className="text-sm text-muted-foreground mt-1">{lead.message}</p>
+                                  </div>
+                                )}
+                                <div className="text-xs text-muted-foreground">
+                                  Recebido em: {new Date(lead.createdAt).toLocaleString('pt-BR')}
+                                </div>
+                              </div>
+                              <div className="flex flex-col gap-2">
+                                <Select
+                                  value={lead.status}
+                                  onValueChange={(value) => {
+                                    updateLeadStatusMutation.mutate({
+                                      leadId: lead.id,
+                                      status: value as 'pending' | 'contacted' | 'converted' | 'rejected',
+                                    });
+                                  }}
+                                >
+                                  <SelectTrigger className="w-40">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="pending">Pendente</SelectItem>
+                                    <SelectItem value="contacted">Contatado</SelectItem>
+                                    <SelectItem value="converted">Convertido</SelectItem>
+                                    <SelectItem value="rejected">Rejeitado</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-40"
+                                  onClick={() => {
+                                    const message = `Olá ${lead.name}! Recebi seu interesse no Sistema de Gestão de Indicações para a ${lead.barbershopName}. Vamos conversar sobre como podemos ajudar sua barbearia?`;
+                                    const whatsappUrl = `https://wa.me/${lead.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                                    window.open(whatsappUrl, '_blank');
+                                  }}
+                                >
+                                  <MessageCircle className="h-4 w-4 mr-2" />
+                                  WhatsApp
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))
+                    )}
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
         </div>
       </div>
