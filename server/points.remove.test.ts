@@ -39,15 +39,16 @@ describe("points.remove", () => {
     const caller = appRouter.createCaller(ctx);
 
     // Criar cliente de teste
-    const clientEmail = `test-remove-${Date.now()}@example.com`;
+    const timestamp = Date.now();
+    const clientPhone = `119${timestamp.toString().slice(-8)}`;
     await caller.clients.create({
       name: "Cliente Teste Remoção",
-      email: clientEmail,
-      phone: "11999999999",
+      email: `test-remove-${timestamp}@example.com`,
+      phone: clientPhone,
     });
 
     const clients = await db.getAllClients();
-    const testClient = clients.find((c) => c.email === clientEmail);
+    const testClient = clients.find((c) => c.phone === clientPhone);
     expect(testClient).toBeDefined();
 
     // Criar indicação para gerar pontos

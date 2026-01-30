@@ -37,16 +37,17 @@ describe("Referral System - Points Logic", () => {
     const ctx = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
-    // Create a test client with unique email
+    // Create a test client with unique phone
     const timestamp = Date.now();
+    const clientPhone = `119${timestamp.toString().slice(-8)}`;
     await caller.clients.create({
       name: "João Silva",
       email: `joao${timestamp}@example.com`,
-      phone: "11999999999",
+      phone: clientPhone,
     });
 
     const clients = await caller.clients.list();
-    const testClient = clients.find(c => c.email === `joao${timestamp}@example.com`);
+    const testClient = clients.find(c => c.phone === clientPhone);
     expect(testClient).toBeDefined();
     expect(testClient!.totalPoints).toBe(0);
 
@@ -76,16 +77,17 @@ describe("Referral System - Points Logic", () => {
     const ctx = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
-    // Create client and referral with unique email
+    // Create client and referral with unique phone
     const timestamp = Date.now();
+    const clientPhone = `118${timestamp.toString().slice(-8)}`;
     await caller.clients.create({
       name: "Pedro Costa",
       email: `pedro${timestamp}@example.com`,
-      phone: "11999999998",
+      phone: clientPhone,
     });
 
     const clients = await caller.clients.list();
-    const testClient = clients.find(c => c.email === `pedro${timestamp}@example.com`);
+    const testClient = clients.find(c => c.phone === clientPhone);
     expect(testClient).toBeDefined();
 
     const referralResult = await caller.referrals.create({
@@ -122,16 +124,17 @@ describe("Referral System - Points Logic", () => {
     const ctx = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
-    // Create client and referral with unique email
+    // Create client and referral with unique phone
     const timestamp = Date.now();
+    const clientPhone = `117${timestamp.toString().slice(-8)}`;
     await caller.clients.create({
       name: "Carlos Mendes",
       email: `carlos${timestamp}@example.com`,
-      phone: "11999999997",
+      phone: clientPhone,
     });
 
     const clients = await caller.clients.list();
-    const testClient = clients.find(c => c.email === `carlos${timestamp}@example.com`);
+    const testClient = clients.find(c => c.phone === clientPhone);
 
     const referralResult = await caller.referrals.create({
       referrerId: testClient!.id,
@@ -162,16 +165,17 @@ describe("Referral System - Points Logic", () => {
     const initialReferrals = initialStats.totalReferrals;
     const initialConverted = initialStats.convertedReferrals;
 
-    // Create test data with unique email
+    // Create test data with unique phone
     const timestamp = Date.now();
+    const clientPhone = `116${timestamp.toString().slice(-8)}`;
     await caller.clients.create({
       name: "Teste Dashboard",
       email: `dashboard${timestamp}@example.com`,
-      phone: "11999999999",
+      phone: clientPhone,
     });
 
     const clients = await caller.clients.list();
-    const testClient = clients.find(c => c.email === `dashboard${timestamp}@example.com`);
+    const testClient = clients.find(c => c.phone === clientPhone);
 
     // Create 3 referrals
     const ref1 = await caller.referrals.create({

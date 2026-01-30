@@ -183,3 +183,9 @@
 - [x] Criar painel administrativo para visualizar leads recebidos
 - [x] Botão de WhatsApp para contato direto com leads
 - [x] Sistema de atualização de status (Pendente, Contatado, Convertido, Rejeitado)
+
+### Correção de Erro no Cadastro de Clientes (24/01/2026)
+- [x] Investigar erro no cadastro de clientes
+- [x] Identificar causa raiz do problema (verificação de email null com WHERE =)
+- [x] Corrigir erro sem alterar estrutura existente (mudou para verificar por telefone)
+- [x] Testar cadastro de cliente com sucesso
