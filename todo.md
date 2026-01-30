@@ -189,3 +189,8 @@
 - [x] Identificar causa raiz do problema (verificação de email null com WHERE =)
 - [x] Corrigir erro sem alterar estrutura existente (mudou para verificar por telefone)
 - [x] Testar cadastro de cliente com sucesso
+
+### Correção de Validação de Email (30/01/2026)
+- [x] Remover validação obrigatória de formato de email quando campo está vazio
+- [x] Ajustar schema Zod para aceitar email vazio ou null (usando .or(z.literal("")))
+- [x] Testar cadastro de cliente sem email

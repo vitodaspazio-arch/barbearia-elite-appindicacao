@@ -81,7 +81,7 @@ export const appRouter = router({
     create: protectedProcedure
       .input(z.object({
         name: z.string().min(1, "Nome é obrigatório"),
-        email: z.string().email("Email inválido").optional(),
+        email: z.string().email("Email inválido").or(z.literal("")).optional(),
         phone: z.string().min(1, "Telefone é obrigatório"),
         barber: z.enum(["Hierro", "Cauê", "Ariel", "Leandro"]).optional(),
       }))
@@ -110,7 +110,7 @@ export const appRouter = router({
       .input(z.object({
         id: z.number(),
         name: z.string().min(1, "Nome é obrigatório").optional(),
-        email: z.string().email("Email inválido").optional(),
+        email: z.string().email("Email inválido").or(z.literal("")).optional(),
         phone: z.string().optional(),
         barber: z.enum(["Hierro", "Cauê", "Ariel", "Leandro"]).optional(),
       }))
@@ -126,7 +126,7 @@ export const appRouter = router({
       .input(z.object({
         referrerId: z.number(),
         referredName: z.string().min(1, "Nome do indicado é obrigatório"),
-        referredEmail: z.string().email("Email inválido").optional(),
+        referredEmail: z.string().email("Email inválido").or(z.literal("")).optional(),
         referredPhone: z.string().min(1, "Telefone é obrigatório"),
       }))
       .mutation(async ({ input }) => {
