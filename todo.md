@@ -230,3 +230,10 @@
 - [x] Implementar mesma lógica de disparo em massa do ranking
 - [x] Filtrar apenas indicados que ainda não foram contatados
 - [x] Exibir contador de indicados pendentes no botão
+
+### Sistema de Cópia de Lista para WhatsApp (20/02/2026)
+- [x] Substituir botão de abertura múltipla de abas por botão "Copiar Lista para WhatsApp"
+- [x] Gerar texto formatado com todos os números e mensagens dos indicados
+- [x] Implementar função de copiar para área de transferência
+- [x] Adicionar feedback visual de "Copiado com sucesso"
+- [x] Aplicar tanto no ranking quanto no modal de Gerenciar Clientes

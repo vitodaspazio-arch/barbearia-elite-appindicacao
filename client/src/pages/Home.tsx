@@ -1195,24 +1195,34 @@ export default function Home() {
                   size="sm"
                   className="w-full text-xs"
                   onClick={() => {
-                    const clientReferrals = referrals.filter(r => r.referrerId === client.id && r.status === 'pending');
+                    const clientReferrals = referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt);
                     if (clientReferrals.length === 0) {
-                      toast.error('Este cliente não possui indicados pendentes');
+                      toast.error('Este cliente não possui indicados pendentes de contato');
                       return;
                     }
-                    // Abrir WhatsApp para cada indicado
+                    // Gerar lista formatada para copiar
+                    let listText = `📋 LISTA DE INDICADOS - ${client.name}\n`;
+                    listText += `Total: ${clientReferrals.length} contatos\n`;
+                    listText += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+                    
                     clientReferrals.forEach((ref, index) => {
-                      setTimeout(() => {
-                        const message = `Olá ${ref.referredName}! Meu nome é Victor, da Barbearia Spazio di Vito. Você foi indicado por ${client.name} e gostaríamos de lhe oferecer um desconto especial no seu primeiro corte! Entre em contato para agendar.`;
-                        const whatsappUrl = `https://wa.me/55${ref.referredPhone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
-                        window.open(whatsappUrl, '_blank');
-                      }, index * 1000); // Delay de 1s entre cada aba
+                      const phone = ref.referredPhone.replace(/\D/g, '');
+                      listText += `${index + 1}. ${ref.referredName}\n`;
+                      listText += `   📱 ${ref.referredPhone}\n`;
+                      listText += `   💬 Olá ${ref.referredName}! Tudo bem? Meu nome é Victor, da Barbearia Spazio di Vito. O ${client.name} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️\n`;
+                      listText += `   🔗 https://wa.me/55${phone}\n\n`;
                     });
-                    toast.success(`Abrindo ${clientReferrals.length} conversa(s) no WhatsApp...`);
+                    
+                    // Copiar para área de transferência
+                    navigator.clipboard.writeText(listText).then(() => {
+                      toast.success(`Lista com ${clientReferrals.length} contato(s) copiada! Cole no WhatsApp Web.`);
+                    }).catch(() => {
+                      toast.error('Erro ao copiar. Tente novamente.');
+                    });
                   }}
                 >
                   <MessageCircle className="h-3 w-3 mr-1" />
-                  Enviar para Todos ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending').length})
+                  Copiar Lista ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt).length})
                 </Button>
               </CardContent>
             </Card>
@@ -1546,19 +1556,29 @@ export default function Home() {
                               toast.error('Este cliente não possui indicados pendentes de contato');
                               return;
                             }
-                            // Abrir WhatsApp para cada indicado não contatado
+                            // Gerar lista formatada para copiar
+                            let listText = `📋 LISTA DE INDICADOS - ${client.name}\n`;
+                            listText += `Total: ${clientReferrals.length} contatos\n`;
+                            listText += `━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+                            
                             clientReferrals.forEach((ref, index) => {
-                              setTimeout(() => {
-                                const message = `Olá ${ref.referredName}! Tudo bem? Meu nome é Victor, da Barbearia Spazio di Vito. O ${client.name} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
-                                const whatsappUrl = `https://wa.me/55${ref.referredPhone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
-                                window.open(whatsappUrl, '_blank');
-                              }, index * 1000); // Delay de 1s entre cada aba
+                              const phone = ref.referredPhone.replace(/\D/g, '');
+                              listText += `${index + 1}. ${ref.referredName}\n`;
+                              listText += `   📱 ${ref.referredPhone}\n`;
+                              listText += `   💬 Olá ${ref.referredName}! Tudo bem? Meu nome é Victor, da Barbearia Spazio di Vito. O ${client.name} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️\n`;
+                              listText += `   🔗 https://wa.me/55${phone}\n\n`;
                             });
-                            toast.success(`Abrindo ${clientReferrals.length} conversa(s) no WhatsApp...`);
+                            
+                            // Copiar para área de transferência
+                            navigator.clipboard.writeText(listText).then(() => {
+                              toast.success(`Lista com ${clientReferrals.length} contato(s) copiada! Cole no WhatsApp Web.`);
+                            }).catch(() => {
+                              toast.error('Erro ao copiar. Tente novamente.');
+                            });
                           }}
                         >
                           <MessageCircle className="h-3 w-3 mr-1" />
-                          Enviar para Todos ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt).length})
+                          Copiar Lista ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt).length})
                         </Button>
                       </div>
                     </div>
