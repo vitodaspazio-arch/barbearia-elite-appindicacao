@@ -117,7 +117,7 @@ describe("Referral System - Points Logic", () => {
     
     expect(referralPoints?.points).toBe(10);
     expect(conversionPoints?.points).toBe(10);
-    expect(conversionPoints?.description).toContain("assinou o clube");
+    expect(conversionPoints?.description).toContain("virou membro do clube");
   });
 
   it("should not allow converting the same referral twice", async () => {

@@ -184,17 +184,36 @@ export const appRouter = router({
         // Converter a indicação
         await db.convertReferralToClub(input.referralId);
 
-        // Adicionar 10 pontos extras ao indicador
+        // Adicionar pontos ao cliente
         await db.updateClientPoints(referral.referrerId, 10);
 
-        // Criar histórico de pontos
+        // Registrar no histórico
         await db.createPointsHistory({
           clientId: referral.referrerId,
           referralId: input.referralId,
           points: 10,
           type: 'conversion',
-          description: `Ganhou 10 pts porque ${referral.referredName} assinou o clube`,
+          description: `Ganhou 10 pts - ${referral.referredName} virou membro do clube`
         });
+
+        return { success: true };
+      }),
+
+    markAsVisited: protectedProcedure
+      .input(z.object({ referralId: z.number() }))
+      .mutation(async ({ input }) => {
+        const referral = await db.getReferralById(input.referralId);
+        
+        if (!referral) {
+          throw new Error("Indicação não encontrada");
+        }
+
+        if (referral.convertedToVisit) {
+          throw new Error("Esta indicação já foi marcada como visitou");
+        }
+
+        // Marcar como visitou e adicionar pontos (a função já adiciona os pontos e registra no histórico)
+        await db.markReferralAsVisited(input.referralId);
 
         return { success: true };
       }),

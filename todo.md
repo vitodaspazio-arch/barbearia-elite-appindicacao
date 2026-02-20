@@ -203,3 +203,13 @@
 - [x] Implementar preview dos dados antes de confirmar
 - [x] Processar indicações em lote com feedback de progresso
 - [x] Exibir relatório de sucesso/erro após importação
+
+### Sistema de Conversão em Visita (30/01/2026)
+- [x] Adicionar campo `convertedToVisit` (boolean) na tabela referrals
+- [x] Adicionar campo `convertedToVisitAt` (timestamp) na tabela referrals
+- [x] Criar procedure `referrals.markAsVisited` para marcar indicado como visitou
+- [x] Atualizar sistema de pontos: visita = 10 pontos, clube = 20 pontos
+- [x] Adicionar botão "Marcar como Visitou" na lista de indicados
+- [x] Adicionar métrica "Conversões em Visita" no dashboard
+- [x] Atualizar taxa de conversão para mostrar ambas as métricas
+- [ ] Criar testes unitários para conversão em visita

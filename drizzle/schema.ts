@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal } from "drizzle-orm/mysql-core";
+import { boolean, int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -48,6 +48,8 @@ export const referrals = mysqlTable("referrals", {
   status: mysqlEnum("status", ["pending", "converted"]).default("pending").notNull(), // pending = apenas indicação, converted = virou assinatura
   pointsAwarded: int("pointsAwarded").default(10).notNull(), // Pontos da indicação (10)
   conversionPointsAwarded: int("conversionPointsAwarded").default(0).notNull(), // Pontos da conversão (10 quando convertido)
+  convertedToVisit: boolean("convertedToVisit").default(false).notNull(), // Indicado visitou a barbearia
+  convertedToVisitAt: timestamp("convertedToVisitAt"), // Data da visita
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   convertedAt: timestamp("convertedAt"), // Data da conversão ao Clube
   contactedAt: timestamp("contactedAt"), // Data em que o indicado foi contatado

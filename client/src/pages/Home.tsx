@@ -130,6 +130,19 @@ export default function Home() {
     },
   });
 
+  const markAsVisitedMutation = trpc.referrals.markAsVisited.useMutation({
+    onSuccess: () => {
+      toast.success("Indicado marcado como visitou! +10 pontos adicionados.", {
+        className: "bg-success text-success-foreground",
+      });
+      refetchClients();
+      refetchReferrals();
+    },
+    onError: (error) => {
+      toast.error(`Erro ao marcar como visitou: ${error.message}`);
+    },
+  });
+
   const markAsContactedMutation = trpc.referrals.markAsContacted.useMutation({
     onSuccess: () => {
       toast.success("Indicado marcado como contatado!");
@@ -364,14 +377,16 @@ export default function Home() {
   });
   const pendingReferrals = filteredReferrals.filter(r => r.status === 'pending');
   const allReferrals = filteredReferrals; // Todas as indicações filtradas
-  const convertedReferrals = filteredReferrals.filter(r => r.status === 'converted'); // Conversões filtradas
+  const convertedReferrals = filteredReferrals.filter(r => r.status === 'converted'); // Conversões em clube filtradas
+  const visitedReferrals = filteredReferrals.filter(r => r.convertedToVisit); // Conversões em visita filtradas
   
   // Calcular stats filtradas
   const filteredStats = {
     totalReferrals: filteredReferrals.length,
     convertedReferrals: convertedReferrals.length,
+    visitedReferrals: visitedReferrals.length,
     conversionRate: filteredReferrals.length > 0 
-      ? Math.round((convertedReferrals.length / filteredReferrals.length) * 100 * 10) / 10
+      ? Math.round(((convertedReferrals.length + visitedReferrals.length) / filteredReferrals.length) * 100 * 10) / 10
       : 0
   };
 
@@ -508,18 +523,27 @@ export default function Home() {
             </CardContent>
           </Card>
 
-          <Card 
-            className="glass-effect neo-shadow geometric-accent cursor-pointer hover:scale-105 transition-transform"
-            onClick={() => setConversionsListOpen(true)}
-          >
+          <Card className="glass-effect neo-shadow geometric-accent cursor-pointer" onClick={() => setConversionsListOpen(true)}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Conversões para o Clube
+                Conversões em Clube
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-success">{filteredStats.convertedReferrals}</div>
-              <p className="text-xs text-muted-foreground mt-2">Clique para ver detalhes</p>
+              <p className="text-xs text-muted-foreground mt-2">Membros do clube (+20 pts)</p>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-effect neo-shadow geometric-accent">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Conversões em Visita
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-blue-600">{filteredStats.visitedReferrals}</div>
+              <p className="text-xs text-muted-foreground mt-2">Visitaram a barbearia (+10 pts)</p>
             </CardContent>
           </Card>
 
@@ -1159,6 +1183,21 @@ export default function Home() {
                             <MessageCircle className="h-5 w-5 mr-2" />
                             WhatsApp
                           </Button>
+                          {!referral.convertedToVisit && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white"
+                              onClick={() => {
+                                if (confirm(`Confirmar que ${referral.referredName} visitou a barbearia? (+10 pontos)`)) {
+                                  markAsVisitedMutation.mutate({ referralId: referral.id });
+                                }
+                              }}
+                            >
+                              <Check className="h-4 w-4 mr-2" />
+                              Marcar como Visitou
+                            </Button>
+                          )}
                           {!referral.contactedAt && (
                             <Button
                               size="sm"

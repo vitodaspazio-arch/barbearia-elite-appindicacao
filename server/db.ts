@@ -194,6 +194,37 @@ export async function convertReferralToClub(referralId: number) {
     .where(eq(referrals.id, referralId));
 }
 
+export async function markReferralAsVisited(referralId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Marcar como visitou
+  await db.update(referrals)
+    .set({ 
+      convertedToVisit: true,
+      convertedToVisitAt: new Date()
+    })
+    .where(eq(referrals.id, referralId));
+  
+  // Buscar a indicação para pegar o referrerId
+  const referral = await getReferralById(referralId);
+  if (!referral) throw new Error("Referral not found");
+  
+  // Adicionar 10 pontos ao cliente que indicou
+  await db.update(clients)
+    .set({ totalPoints: sql`${clients.totalPoints} + 10` })
+    .where(eq(clients.id, referral.referrerId));
+  
+  // Registrar no histórico de pontos
+  await db.insert(pointsHistory).values({
+    clientId: referral.referrerId,
+    referralId: referralId,
+    points: 10,
+    type: 'conversion',
+    description: `Ganhou 10 pts - ${referral.referredName} visitou a barbearia`
+  });
+}
+
 export async function markReferralAsContacted(referralId: number, notes?: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
