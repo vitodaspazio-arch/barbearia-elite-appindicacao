@@ -13,7 +13,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
-import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle, Check, Settings, Edit } from "lucide-react";
+import { Award, LogOut, TrendingUp, UserPlus, Users, Trash2, Calendar, MessageCircle, Check, Settings, Edit, Upload, FileSpreadsheet } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { ClientCombobox } from "@/components/ClientCombobox";
@@ -45,6 +45,10 @@ export default function Home() {
   const [editClientOpen, setEditClientOpen] = useState(false);
   const [selectedClientForEdit, setSelectedClientForEdit] = useState<any>(null);
   const [leadsOpen, setLeadsOpen] = useState(false);
+  const [importExcelOpen, setImportExcelOpen] = useState(false);
+  const [excelFile, setExcelFile] = useState<File | null>(null);
+  const [previewData, setPreviewData] = useState<any[]>([]);
+  const [selectedImportReferrerId, setSelectedImportReferrerId] = useState<string>("");
 
   // Redirecionar para login se não autenticado
   useEffect(() => {
@@ -158,8 +162,25 @@ export default function Home() {
       toast.success("Status atualizado com sucesso!");
       refetchLeads();
     },
+  });
+
+  const importBulkMutation = trpc.referrals.importBulk.useMutation({
+    onSuccess: (data) => {
+      if (data.errors.length > 0) {
+        toast.warning(`Importação concluída com ${data.success} sucesso(s) e ${data.errors.length} erro(s)`);
+        console.error("Erros:", data.errors);
+      } else {
+        toast.success(`${data.success} indicações importadas com sucesso!`);
+      }
+      refetchReferrals();
+      refetchClients();
+      setImportExcelOpen(false);
+      setExcelFile(null);
+      setPreviewData([]);
+      setSelectedImportReferrerId("");
+    },
     onError: (error) => {
-      toast.error(`Erro ao atualizar status: ${error.message}`);
+      toast.error(`Erro ao importar: ${error.message}`);
     },
   });
 
@@ -192,6 +213,69 @@ export default function Home() {
     const formData = new FormData(e.currentTarget);
     const referralId = parseInt(formData.get("referralId") as string);
     convertToClubMutation.mutate({ referralId });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setExcelFile(file);
+
+    // Processar Excel
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const data = event.target?.result;
+        const workbook = (await import('xlsx')).read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = (await import('xlsx')).utils.sheet_to_json(worksheet);
+
+        // Validar e formatar dados
+        const formattedData = jsonData.map((row: any, index: number) => ({
+          referredName: row['Nome'] || row['nome'] || row['NOME'] || '',
+          referredPhone: row['Telefone'] || row['telefone'] || row['TELEFONE'] || '',
+          referredEmail: row['Email'] || row['email'] || row['EMAIL'] || '',
+          rowNumber: index + 2, // +2 porque Excel começa em 1 e tem header
+        }));
+
+        setPreviewData(formattedData);
+        toast.success(`${formattedData.length} registros encontrados na planilha`);
+      } catch (error) {
+        toast.error('Erro ao processar arquivo Excel');
+        console.error(error);
+      }
+    };
+    reader.readAsBinaryString(file);
+  };
+
+  const handleImportConfirm = () => {
+    if (!selectedImportReferrerId) {
+      toast.error('Selecione o cliente indicador');
+      return;
+    }
+
+    if (previewData.length === 0) {
+      toast.error('Nenhum dado para importar');
+      return;
+    }
+
+    // Validar dados
+    const validData = previewData.filter(item => item.referredName && item.referredPhone);
+    
+    if (validData.length === 0) {
+      toast.error('Nenhum registro válido encontrado (Nome e Telefone são obrigatórios)');
+      return;
+    }
+
+    if (validData.length < previewData.length) {
+      toast.warning(`${previewData.length - validData.length} registros inválidos serão ignorados`);
+    }
+
+    importBulkMutation.mutate({
+      referrerId: parseInt(selectedImportReferrerId),
+      referrals: validData,
+    });
   };
 
   if (loading) {
@@ -571,6 +655,131 @@ export default function Home() {
               <Settings className="mr-3 h-6 w-6" />
               Gerenciar Clientes
             </Button>
+
+            <Dialog open={importExcelOpen} onOpenChange={setImportExcelOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full h-16 text-lg border-success text-success hover:bg-success/10 neo-shadow"
+                >
+                  <Upload className="mr-3 h-6 w-6" />
+                  Importar Indicações (Excel)
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="glass-effect max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Importar Indicações em Massa</DialogTitle>
+                  <DialogDescription>
+                    Faça upload de uma planilha Excel (.xlsx) com as indicações
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-6">
+                  {/* Instruções */}
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <h4 className="font-semibold mb-2 flex items-center gap-2">
+                      <FileSpreadsheet className="h-5 w-5" />
+                      Formato da Planilha
+                    </h4>
+                    <p className="text-sm text-muted-foreground mb-2">
+                      A planilha deve conter as seguintes colunas:
+                    </p>
+                    <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
+                      <li><strong>Nome</strong> (obrigatório)</li>
+                      <li><strong>Telefone</strong> (obrigatório)</li>
+                      <li><strong>Email</strong> (opcional)</li>
+                    </ul>
+                  </div>
+
+                  {/* Seleção de Cliente Indicador */}
+                  <div>
+                    <Label htmlFor="importReferrerId">Cliente Indicador *</Label>
+                    <ClientCombobox
+                      clients={clients}
+                      value={selectedImportReferrerId}
+                      onValueChange={setSelectedImportReferrerId}
+                      placeholder="Selecione o cliente que indicou todos esses contatos..."
+                      required
+                    />
+                  </div>
+
+                  {/* Upload de Arquivo */}
+                  <div>
+                    <Label htmlFor="excelFile">Arquivo Excel</Label>
+                    <Input
+                      id="excelFile"
+                      type="file"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileUpload}
+                      className="cursor-pointer"
+                    />
+                  </div>
+
+                  {/* Preview dos Dados */}
+                  {previewData.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold mb-2">Preview ({previewData.length} registros)</h4>
+                      <div className="border rounded-lg max-h-64 overflow-y-auto">
+                        <table className="w-full text-sm">
+                          <thead className="bg-muted sticky top-0">
+                            <tr>
+                              <th className="p-2 text-left">#</th>
+                              <th className="p-2 text-left">Nome</th>
+                              <th className="p-2 text-left">Telefone</th>
+                              <th className="p-2 text-left">Email</th>
+                              <th className="p-2 text-center">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {previewData.map((item, index) => {
+                              const isValid = item.referredName && item.referredPhone;
+                              return (
+                                <tr key={index} className={!isValid ? "bg-destructive/10" : ""}>
+                                  <td className="p-2">{item.rowNumber}</td>
+                                  <td className="p-2">{item.referredName || <span className="text-destructive">Faltando</span>}</td>
+                                  <td className="p-2">{item.referredPhone || <span className="text-destructive">Faltando</span>}</td>
+                                  <td className="p-2 text-muted-foreground">{item.referredEmail || '-'}</td>
+                                  <td className="p-2 text-center">
+                                    {isValid ? (
+                                      <Check className="h-4 w-4 text-success inline" />
+                                    ) : (
+                                      <span className="text-destructive text-xs">Inválido</span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Botões */}
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setImportExcelOpen(false);
+                        setExcelFile(null);
+                        setPreviewData([]);
+                        setSelectedImportReferrerId("");
+                      }}
+                      className="flex-1"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      onClick={handleImportConfirm}
+                      disabled={!selectedImportReferrerId || previewData.length === 0 || importBulkMutation.isPending}
+                      className="flex-1"
+                    >
+                      {importBulkMutation.isPending ? "Importando..." : `Importar ${previewData.filter(i => i.referredName && i.referredPhone).length} Indicações`}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Coluna Direita - Ações (Azul/Laranja) */}

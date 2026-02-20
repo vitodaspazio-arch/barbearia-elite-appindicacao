@@ -194,3 +194,12 @@
 - [x] Remover validação obrigatória de formato de email quando campo está vazio
 - [x] Ajustar schema Zod para aceitar email vazio ou null (usando .or(z.literal("")))
 - [x] Testar cadastro de cliente sem email
+
+### Importação em Massa de Indicações via Excel (30/01/2026)
+- [x] Instalar biblioteca xlsx para processar arquivos Excel
+- [x] Criar procedure tRPC para receber e processar arquivo Excel
+- [x] Validar dados: nome e telefone obrigatórios, email opcional
+- [x] Criar interface de upload com botão "Importar Indicações"
+- [x] Implementar preview dos dados antes de confirmar
+- [x] Processar indicações em lote com feedback de progresso
+- [x] Exibir relatório de sucesso/erro após importação

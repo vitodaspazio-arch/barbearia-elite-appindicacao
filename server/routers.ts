@@ -208,6 +208,54 @@ export const appRouter = router({
         await db.markReferralAsContacted(input.referralId, input.notes);
         return { success: true };
       }),
+
+    importBulk: protectedProcedure
+      .input(z.object({
+        referrerId: z.number(),
+        referrals: z.array(z.object({
+          referredName: z.string().min(1),
+          referredPhone: z.string().min(1),
+          referredEmail: z.string().optional(),
+        }))
+      }))
+      .mutation(async ({ input }) => {
+        const results = { success: 0, errors: [] as string[] };
+        
+        for (const referral of input.referrals) {
+          try {
+            // Criar a indicação
+            const result = await db.createReferral({
+              referrerId: input.referrerId,
+              referredName: referral.referredName,
+              referredEmail: referral.referredEmail || null,
+              referredPhone: referral.referredPhone,
+              status: 'pending',
+              pointsAwarded: 10,
+              conversionPointsAwarded: 0,
+            });
+
+            const referralId = result.insertId;
+
+            // Adicionar 10 pontos ao indicador
+            await db.updateClientPoints(input.referrerId, 10);
+
+            // Criar histórico de pontos
+            await db.createPointsHistory({
+              clientId: input.referrerId,
+              referralId: referralId || null,
+              points: 10,
+              type: 'referral',
+              description: `Ganhou 10 pts por indicar ${referral.referredName}`,
+            });
+
+            results.success++;
+          } catch (error: any) {
+            results.errors.push(`Erro ao importar ${referral.referredName}: ${error?.message || 'Erro desconhecido'}`);
+          }
+        }
+
+        return results;
+      }),
   }),
 
   points: router({
