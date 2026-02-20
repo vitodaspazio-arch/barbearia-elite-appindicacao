@@ -1524,17 +1524,43 @@ export default function Home() {
                           </span>
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setSelectedClientForEdit(client);
-                          setEditClientOpen(true);
-                        }}
-                      >
-                        <Edit className="h-4 w-4 mr-2" />
-                        Editar
-                      </Button>
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSelectedClientForEdit(client);
+                            setEditClientOpen(true);
+                          }}
+                        >
+                          <Edit className="h-4 w-4 mr-2" />
+                          Editar
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-xs"
+                          onClick={() => {
+                            const clientReferrals = referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt);
+                            if (clientReferrals.length === 0) {
+                              toast.error('Este cliente não possui indicados pendentes de contato');
+                              return;
+                            }
+                            // Abrir WhatsApp para cada indicado não contatado
+                            clientReferrals.forEach((ref, index) => {
+                              setTimeout(() => {
+                                const message = `Olá ${ref.referredName}! Tudo bem? Meu nome é Victor, da Barbearia Spazio di Vito. O ${client.name} indicou você para conhecer nossa barbearia! Gostaríamos de convidá-lo para viver a experiência Spazio. Quando podemos agendar um horário para você? 💈✂️`;
+                                const whatsappUrl = `https://wa.me/55${ref.referredPhone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                                window.open(whatsappUrl, '_blank');
+                              }, index * 1000); // Delay de 1s entre cada aba
+                            });
+                            toast.success(`Abrindo ${clientReferrals.length} conversa(s) no WhatsApp...`);
+                          }}
+                        >
+                          <MessageCircle className="h-3 w-3 mr-1" />
+                          Enviar para Todos ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending' && !r.contactedAt).length})
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>

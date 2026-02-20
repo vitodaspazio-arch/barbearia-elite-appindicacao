@@ -224,3 +224,9 @@
 - [x] Implementar abertura automática de múltiplas abas WhatsApp com mensagem pré-preenchida
 - [x] Adicionar delay de 1s entre cada aba para evitar bloqueio do navegador
 - [x] Exibir contador de indicados pendentes no botão
+
+### Disparo em Massa no Modal de Gerenciar Clientes (20/02/2026)
+- [x] Adicionar botão "Enviar para Todos os Indicados" no modal de Gerenciar Clientes
+- [x] Implementar mesma lógica de disparo em massa do ranking
+- [x] Filtrar apenas indicados que ainda não foram contatados
+- [x] Exibir contador de indicados pendentes no botão
