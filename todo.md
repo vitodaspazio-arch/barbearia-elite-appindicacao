@@ -213,3 +213,14 @@
 - [x] Adicionar métrica "Conversões em Visita" no dashboard
 - [x] Atualizar taxa de conversão para mostrar ambas as métricas
 - [ ] Criar testes unitários para conversão em visita
+
+### Novas Funcionalidades Solicitadas (30/01/2026)
+- [x] Criar botão "Baixar Modelo" no modal de importação Excel
+- [x] Gerar arquivo Excel template com colunas: Nome, Telefone, Email (opcional)
+- [x] Adicionar instruções de preenchimento no template Excel
+- [x] Implementar validação de telefone brasileiro (DDD + número) no preview
+- [x] Destacar telefones inválidos em vermelho durante preview
+- [x] Criar botão "Enviar para Todos" no card de cada cliente do ranking
+- [x] Implementar abertura automática de múltiplas abas WhatsApp com mensagem pré-preenchida
+- [x] Adicionar delay de 1s entre cada aba para evitar bloqueio do navegador
+- [x] Exibir contador de indicados pendentes no botão

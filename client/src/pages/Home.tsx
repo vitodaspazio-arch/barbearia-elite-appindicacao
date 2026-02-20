@@ -228,6 +228,19 @@ export default function Home() {
     convertToClubMutation.mutate({ referralId });
   };
 
+  // Função para validar telefone brasileiro
+  const validateBrazilianPhone = (phone: string): boolean => {
+    if (!phone) return false;
+    // Remove todos os caracteres não numéricos
+    const cleaned = phone.replace(/\D/g, '');
+    // Telefone brasileiro deve ter 10 ou 11 dígitos (DDD + número)
+    if (cleaned.length !== 10 && cleaned.length !== 11) return false;
+    // DDD deve estar entre 11 e 99
+    const ddd = parseInt(cleaned.substring(0, 2));
+    if (ddd < 11 || ddd > 99) return false;
+    return true;
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -245,21 +258,76 @@ export default function Home() {
         const jsonData = (await import('xlsx')).utils.sheet_to_json(worksheet);
 
         // Validar e formatar dados
-        const formattedData = jsonData.map((row: any, index: number) => ({
-          referredName: row['Nome'] || row['nome'] || row['NOME'] || '',
-          referredPhone: row['Telefone'] || row['telefone'] || row['TELEFONE'] || '',
-          referredEmail: row['Email'] || row['email'] || row['EMAIL'] || '',
-          rowNumber: index + 2, // +2 porque Excel começa em 1 e tem header
-        }));
+        const formattedData = jsonData.map((row: any, index: number) => {
+          const phone = row['Telefone'] || row['telefone'] || row['TELEFONE'] || '';
+          return {
+            referredName: row['Nome'] || row['nome'] || row['NOME'] || '',
+            referredPhone: phone,
+            referredEmail: row['Email'] || row['email'] || row['EMAIL'] || '',
+            rowNumber: index + 2, // +2 porque Excel começa em 1 e tem header
+            isPhoneValid: validateBrazilianPhone(phone),
+          };
+        });
 
         setPreviewData(formattedData);
-        toast.success(`${formattedData.length} registros encontrados na planilha`);
+        const invalidPhones = formattedData.filter(d => d.referredPhone && !d.isPhoneValid).length;
+        if (invalidPhones > 0) {
+          toast.warning(`${formattedData.length} registros encontrados. ${invalidPhones} telefone(s) com formato inválido.`);
+        } else {
+          toast.success(`${formattedData.length} registros encontrados na planilha`);
+        }
       } catch (error) {
         toast.error('Erro ao processar arquivo Excel');
         console.error(error);
       }
     };
     reader.readAsBinaryString(file);
+  };
+
+  const downloadExcelTemplate = () => {
+    // Importar biblioteca xlsx dinamicamente
+    import('xlsx').then((XLSX) => {
+      // Criar dados do template
+      const templateData = [
+        { Nome: 'João Silva', Telefone: '(11) 98765-4321', Email: 'joao@example.com' },
+        { Nome: 'Maria Santos', Telefone: '(21) 91234-5678', Email: '' },
+        { Nome: 'Pedro Oliveira', Telefone: '(11) 99999-8888', Email: 'pedro@example.com' },
+      ];
+
+      // Criar worksheet
+      const ws = XLSX.utils.json_to_sheet(templateData);
+
+      // Definir largura das colunas
+      ws['!cols'] = [
+        { wch: 25 }, // Nome
+        { wch: 20 }, // Telefone
+        { wch: 30 }, // Email
+      ];
+
+      // Criar workbook
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Indicações');
+
+      // Adicionar sheet de instruções
+      const instructionsData = [
+        { '': 'INSTRUÇÕES PARA PREENCHIMENTO' },
+        { '': '' },
+        { '': '1. Preencha a coluna Nome com o nome completo do indicado' },
+        { '': '2. Preencha a coluna Telefone no formato (DDD) 99999-9999' },
+        { '': '3. A coluna Email é opcional' },
+        { '': '4. Remova as linhas de exemplo antes de importar' },
+        { '': '5. Mantenha os nomes das colunas (Nome, Telefone, Email)' },
+        { '': '' },
+        { '': 'Após preencher, salve o arquivo e faça o upload no sistema.' },
+      ];
+      const wsInstructions = XLSX.utils.json_to_sheet(instructionsData, { skipHeader: true });
+      wsInstructions['!cols'] = [{ wch: 60 }];
+      XLSX.utils.book_append_sheet(wb, wsInstructions, 'Instruções');
+
+      // Download do arquivo
+      XLSX.writeFile(wb, 'modelo_importacao_indicacoes.xlsx');
+      toast.success('Modelo Excel baixado com sucesso!');
+    });
   };
 
   const handleImportConfirm = () => {
@@ -701,16 +769,28 @@ export default function Home() {
                 <div className="space-y-6">
                   {/* Instruções */}
                   <div className="bg-muted/50 p-4 rounded-lg">
-                    <h4 className="font-semibold mb-2 flex items-center gap-2">
-                      <FileSpreadsheet className="h-5 w-5" />
-                      Formato da Planilha
-                    </h4>
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-semibold flex items-center gap-2">
+                        <FileSpreadsheet className="h-5 w-5" />
+                        Formato da Planilha
+                      </h4>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={downloadExcelTemplate}
+                        className="text-xs"
+                      >
+                        <FileSpreadsheet className="h-4 w-4 mr-2" />
+                        Baixar Modelo
+                      </Button>
+                    </div>
                     <p className="text-sm text-muted-foreground mb-2">
                       A planilha deve conter as seguintes colunas:
                     </p>
                     <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
                       <li><strong>Nome</strong> (obrigatório)</li>
-                      <li><strong>Telefone</strong> (obrigatório)</li>
+                      <li><strong>Telefone</strong> (obrigatório) - Formato: (11) 99999-9999</li>
                       <li><strong>Email</strong> (opcional)</li>
                     </ul>
                   </div>
@@ -756,12 +836,22 @@ export default function Home() {
                           </thead>
                           <tbody>
                             {previewData.map((item, index) => {
-                              const isValid = item.referredName && item.referredPhone;
+                              const isValid = item.referredName && item.referredPhone && item.isPhoneValid;
+                              const hasInvalidPhone = item.referredPhone && !item.isPhoneValid;
                               return (
                                 <tr key={index} className={!isValid ? "bg-destructive/10" : ""}>
                                   <td className="p-2">{item.rowNumber}</td>
                                   <td className="p-2">{item.referredName || <span className="text-destructive">Faltando</span>}</td>
-                                  <td className="p-2">{item.referredPhone || <span className="text-destructive">Faltando</span>}</td>
+                                  <td className="p-2">
+                                    {item.referredPhone ? (
+                                      <span className={hasInvalidPhone ? "text-destructive font-semibold" : ""}>
+                                        {item.referredPhone}
+                                        {hasInvalidPhone && <span className="text-xs ml-1">(formato inválido)</span>}
+                                      </span>
+                                    ) : (
+                                      <span className="text-destructive">Faltando</span>
+                                    )}
+                                  </td>
                                   <td className="p-2 text-muted-foreground">{item.referredEmail || '-'}</td>
                                   <td className="p-2 text-center">
                                     {isValid ? (
@@ -1099,7 +1189,31 @@ export default function Home() {
                 <div className="text-3xl font-bold text-success mb-1">
                   {client.totalPoints} pts
                 </div>
-                <p className="text-sm text-muted-foreground">{client.email}</p>
+                <p className="text-sm text-muted-foreground mb-3">{client.email}</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs"
+                  onClick={() => {
+                    const clientReferrals = referrals.filter(r => r.referrerId === client.id && r.status === 'pending');
+                    if (clientReferrals.length === 0) {
+                      toast.error('Este cliente não possui indicados pendentes');
+                      return;
+                    }
+                    // Abrir WhatsApp para cada indicado
+                    clientReferrals.forEach((ref, index) => {
+                      setTimeout(() => {
+                        const message = `Olá ${ref.referredName}! Meu nome é Victor, da Barbearia Spazio di Vito. Você foi indicado por ${client.name} e gostaríamos de lhe oferecer um desconto especial no seu primeiro corte! Entre em contato para agendar.`;
+                        const whatsappUrl = `https://wa.me/55${ref.referredPhone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                        window.open(whatsappUrl, '_blank');
+                      }, index * 1000); // Delay de 1s entre cada aba
+                    });
+                    toast.success(`Abrindo ${clientReferrals.length} conversa(s) no WhatsApp...`);
+                  }}
+                >
+                  <MessageCircle className="h-3 w-3 mr-1" />
+                  Enviar para Todos ({referrals.filter(r => r.referrerId === client.id && r.status === 'pending').length})
+                </Button>
               </CardContent>
             </Card>
           ))}
